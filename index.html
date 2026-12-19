@@ -4,114 +4,97 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Marqverse, social media marketing agency in Ahmedabad</title>
-<meta name="description" content="Marqverse plans, makes and promotes content for brands: reels, posts, ads, branding and websites. Based in Ahmedabad, Gujarat.">
+<meta name="description" content="Marqverse is a social media marketing agency in Ahmedabad. We make reels, posts, ads, branding and websites for brands.">
 <!-- Remove the next line when the real content is in, so Google can list the site -->
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#1a12d8">
+<meta name="theme-color" content="#ffffff">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<script>document.documentElement.classList.add('loading')</script>
 </head>
 <body>
-<a class="skip" href="#about">Skip to content</a>
+<a class="skip" href="#work">Skip to our work</a>
 
-<canvas id="frame" aria-hidden="true"></canvas>
-<header class="bar">
-  <a class="brand" href="#top" aria-label="Marqverse, back to top">
-    <svg viewBox="520 362 1018 1192" aria-hidden="true"><path d="M524 379 952 835 1363 367H1533L955 1057 663 736V1192L524 1331ZM751 975 959 1216 1421 668V1059L1331 952 963 1549 751 1240Z"/></svg>
-    <span>Marqverse</span>
-  </a>
+<header class="nav">
+  <a class="nav-logo" href="#top" aria-label="Marqverse, back to top"></a>
   <nav aria-label="Main">
-    <a class="opt" href="#services">Services</a>
     <a href="#work">Work</a>
-    <a class="opt" href="#results">Results</a>
+    <a href="#services">Services</a>
+    <a href="#results">Results</a>
+    <a href="#about">About</a>
     <a href="#contact">Contact</a>
   </nav>
 </header>
-<canvas id="line" aria-hidden="true"></canvas>
+<i id="flyer" aria-hidden="true"></i>
 
 <main>
-  <section id="top" class="hero">
-    <div class="stage">
-      <h1><span class="row r1">Your vision.</span> <span class="row r2">Our strategy.</span> <span class="row r3">Real results.</span></h1>
-      <div class="hero-foot">
-        <p>We’re a social media marketing agency in Ahmedabad. We make the reels, posts, ads and websites that get brands noticed.</p>
-        <a class="btn" href="#work">See the work</a>
-      </div>
-      <div class="window"><video id="showreel" muted loop playsinline preload="auto" aria-label="Showreel"></video></div>
-      <p class="window-copy" aria-hidden="true"><span>Made to stop</span><span>the scroll.</span></p>
+  <section id="top" class="hero wrap">
+    <h1><span class="rise"><span>We make brands</span></span> <span class="rise"><span>worth following<i class="dot"></i></span></span></h1>
+    <div class="hero-row">
+      <p>Marqverse is a social media marketing agency in Ahmedabad. We create your reels, posts, ads and website, and run them for you.</p>
+      <div class="actions"><a class="btn" href="#work">See our work</a><a class="btn line" href="#contact">Get in touch</a></div>
     </div>
   </section>
 
-  <section id="about" class="about">
-    <h2>
-      <span data-flow="-1">We plan it, shoot it,</span>
-      <span data-flow="1">design it and run</span>
-      <span data-flow="-1">the ads behind it.</span>
-    </h2>
-    <p class="about-copy">One team handles the whole thing, so your reels, posts, ads and website all sound like the same brand.</p>
-    <ol class="stops">
-      <li><i></i><h3>Strategy</h3><p>We work out who you’re talking to and what they need to hear.</p></li>
-      <li><i></i><h3>Content</h3><p>We script, shoot and design it for the feed it will live in.</p></li>
-      <li><i></i><h3>Ads</h3><p>We put budget behind the pieces that already work.</p></li>
-      <li><i></i><h3>Growth</h3><p>We read the numbers, keep what works and drop the rest.</p></li>
-    </ol>
-    <div class="logos"><p>Brands we’ve worked with</p><ul id="logos"></ul></div>
-  </section>
+  <div class="showreel"><video id="showreel" muted loop playsinline preload="auto" aria-label="Marqverse showreel"></video></div>
 
-  <section id="services" class="services">
-    <div class="services-head"><h2>One team.<br>Nine ways<br>to grow.</h2><i class="hub"></i></div>
-    <ul id="service-list"></ul>
-  </section>
+  <div class="brands wrap"><p>Brands we work with</p><ul id="logos"></ul></div>
 
   <section id="work" class="work">
     <div class="stage">
-      <canvas id="liquid" aria-hidden="true"></canvas>
-      <h2 class="sr">Selected work</h2>
-      <div id="titles"></div>
-      <div id="ticks" aria-hidden="true"></div>
+      <div class="head wrap"><h2>Selected <span class="nb">work<i class="dot" data-nav="#work"></i></span></h2><div id="now" aria-live="polite"></div></div>
+      <div class="screen"><canvas id="liquid" role="img" aria-label="Project images"></canvas></div>
     </div>
   </section>
 
-  <section id="reels" class="reels">
-    <div class="stage">
-      <h2 data-flow="-1">Reels worth a rewatch.</h2>
-      <div id="reel-grid"></div>
-    </div>
+  <section id="reels" class="block wrap">
+    <div class="head"><h2><span class="nb">Reels<i class="dot" data-nav="#work"></i></span></h2><p>Tap one to watch it.</p></div>
+    <div id="reel-grid"></div>
   </section>
 
   <section id="posts" class="posts">
     <div class="stage">
-      <h2>Posts, fresh<br>off the line.</h2>
-      <div id="post-track"></div>
+      <div class="head wrap"><h2><span class="nb">Posts<i class="dot" data-nav="#work"></i></span></h2><p>Tap one to see it up close.</p></div>
+      <div id="track"></div>
     </div>
   </section>
 
-  <section id="site" class="site">
-    <div class="stage">
-      <h2>Then we send them<br>somewhere good.</h2>
-      <div class="device"><div id="screen"></div></div>
+  <section id="sites" class="block wrap">
+    <div class="head"><h2><span class="nb">Websites<i class="dot" data-nav="#work"></i></span></h2><p id="site-name"></p></div>
+    <div class="devices"><div class="pan desktop"><img id="site-d" alt="" loading="lazy"></div><div class="pan phone"><img id="site-m" alt="" loading="lazy"></div></div>
+  </section>
+
+  <section id="services" class="block wrap split">
+    <h2>What <span class="nb">we do<i class="dot" data-nav="#services"></i></span></h2>
+    <ul id="service-list"></ul>
+  </section>
+
+  <section id="results" class="block wrap">
+    <div class="head"><h2><span class="nb">Results<i class="dot" data-nav="#results"></i></span></h2><p class="sample" hidden>Sample figures for now. Real client numbers will replace them.</p></div>
+    <ul id="result-list"></ul>
+  </section>
+
+  <section id="about" class="block wrap split">
+    <h2>About <span class="nb">us<i class="dot" data-nav="#about"></i></span></h2>
+    <div>
+      <p class="lead">We’re one team that handles everything, so your reels, posts, ads and website all look and sound like the same brand.</p>
+      <ol class="steps">
+        <li><h3>Strategy</h3><p>We work out who you’re talking to and what they need to hear.</p></li>
+        <li><h3>Content</h3><p>We script, shoot and design it for the feed.</p></li>
+        <li><h3>Ads</h3><p>We put budget behind the pieces that work.</p></li>
+        <li><h3>Growth</h3><p>We read the numbers and do more of what’s working.</p></li>
+      </ol>
     </div>
   </section>
 
-  <section id="results" class="results">
-    <h2><span data-flow="-1">And the line</span> <span data-flow="1">goes up.</span></h2>
-    <ol id="result-list"></ol>
-    <p class="sample" hidden>These are sample figures. Real client numbers will replace them.</p>
-  </section>
-
-  <section id="contact" class="contact">
-    <div class="stage">
-      <div class="contact-copy">
-        <h2>Let’s build something amazing together.</h2>
-        <p>Tell us about your brand and what you’d like more of.</p>
-        <div class="actions"><a class="btn light" data-mail>Email us</a><a class="btn ghost" data-insta target="_blank" rel="noopener">Message us on Instagram</a></div>
-        <p class="place">Ahmedabad, Gujarat</p>
-      </div>
-      <svg class="mark" viewBox="520 362 1018 1192" aria-hidden="true"><path d="M524 379 952 835 1363 367H1533L955 1057 663 736V1192L524 1331ZM751 975 959 1216 1421 668V1059L1331 952 963 1549 751 1240Z"/></svg>
-    </div>
+  <section id="contact" class="contact wrap">
+    <h2>Let’s build something amazing <span class="nb">together<i class="dot" data-nav="#contact"></i></span></h2>
+    <div class="actions"><a class="btn" data-mail></a><a class="btn line" data-insta target="_blank" rel="noopener">Message us on Instagram</a></div>
   </section>
 </main>
 
-<dialog id="viewer" aria-label="Media viewer"><div class="viewer-body"></div><button class="btn light" type="button">Close</button></dialog>
+<footer class="wrap"><div id="foot-logo" role="img" aria-label="Marqverse, social media marketing agency"></div><p>Ahmedabad, Gujarat</p></footer>
+
+<dialog id="viewer" aria-label="Media viewer"><div class="viewer-body"></div><button class="btn white" type="button">Close</button></dialog>
 <script type="module" src="/src/main.js"></script>
 </body>
 </html>

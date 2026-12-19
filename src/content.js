@@ -3,7 +3,7 @@
 // Keep the same file names and you only need to replace the files.
 // ---------------------------------------------------------------
 
-// Set to false once every dummy has been replaced (hides the preview label and sample note).
+// Set to false once every dummy has been replaced (hides the sample note).
 export const preview = true;
 
 export const contact = {
@@ -27,10 +27,10 @@ export const services = [
 
 // 3 to 5 brands. image: at least 2000px wide. Use `video` instead of `image` for a moving one.
 export const projects = [
-  { name: 'Saffron House', work: 'Reels and posts for a café', image: 'media/projects/project-1.jpg', logo: 'media/brands/brand-1.svg' },
-  { name: 'Ovela Skin', work: 'Brand identity and content', image: 'media/projects/project-2.jpg', logo: 'media/brands/brand-2.svg' },
+  { name: 'Saffron House', work: 'Reels and posts', image: 'media/projects/project-1.jpg', logo: 'media/brands/brand-1.svg' },
+  { name: 'Ovela Skin', work: 'Branding and content', image: 'media/projects/project-2.jpg', logo: 'media/brands/brand-2.svg' },
   { name: 'Forge Gym', work: 'Meta Ads and reels', image: 'media/projects/project-3.jpg', logo: 'media/brands/brand-3.svg' },
-  { name: 'Terrace Homes', work: 'Website and launch campaign', image: 'media/projects/project-4.jpg', logo: 'media/brands/brand-4.svg' },
+  { name: 'Terrace Homes', work: 'Website and launch', image: 'media/projects/project-4.jpg', logo: 'media/brands/brand-4.svg' },
 ];
 
 // Vertical 9:16
@@ -49,12 +49,11 @@ export const posts = [
   ['post-5.jpg', 'Saffron House'],
 ].map(([f, brand]) => ({ image: `media/posts/${f}`, brand }));
 
-// A tall full-page screenshot that scrolls, or set `video` to a screen recording.
+// Tall full-page screenshots; they scroll inside the laptop and phone shapes.
 export const site = {
   desktop: 'media/site/site-desktop.jpg',
   mobile: 'media/site/site-mobile.jpg',
-  video: null,
-  alt: 'Terrace Homes website',
+  name: 'Terrace Homes',
 };
 
 // proof: path to a screenshot, or null when there is none.

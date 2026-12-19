@@ -1,11 +1,13 @@
 import './style.css';
 import * as C from './content.js';
 import { $, $$ } from './util.js';
-import { cutFrame, drawFrame } from './frame.js';
-import { start } from './scenes.js';
+import { logo } from './logo.js';
+import { motion } from './motion.js';
+import { intro } from './intro.js';
 
+const root = document.documentElement;
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-document.documentElement.classList.toggle('rm', calm);
+root.classList.toggle('calm', calm);
 if (!location.hash) history.scrollRestoration = 'manual';
 
 /* ---------- fill in content ---------- */
@@ -14,35 +16,44 @@ const el = html => {
   t.innerHTML = html.trim();
   return t.content.firstChild;
 };
+$('.nav-logo').innerHTML = logo();
+$('#foot-logo').innerHTML = logo({ tagline: true });
 $('[data-mail]').href = `mailto:${C.contact.email}`;
+$('[data-mail]').textContent = C.contact.email;
 $('[data-insta]').href = C.contact.instagram;
 $('.sample').hidden = !C.preview;
 $('#showreel').poster = C.showreel.poster;
 $('#showreel').src = C.showreel.video;
 
 $('#logos').append(...C.projects.map(p => el(`<li><img src="${p.logo}" alt="${p.name}"></li>`)));
-$('#service-list').append(...C.services.map(([a, b]) => el(`<li><h3>${a}</h3><p>${b}</p></li>`)));
-$('#titles').append(...C.projects.map(p => el(`<article class="title">
-  ${calm && p.image ? `<img src="${p.image}" alt="">` : ''}
-  <h3 aria-label="${p.name}">${[...p.name].map(c => `<b aria-hidden="true">${c === ' ' ? '&nbsp;' : c}</b>`).join('')}</h3>
-  <p><span>${p.work}</span></p></article>`)));
+$('#now').append(...C.projects.map(p => el(`<div><strong>${p.name}</strong><span>${p.work}</span></div>`)));
+if (calm) $('.work .screen').append(...C.projects.map(p => el(`<img src="${p.image}" alt="${p.name}: ${p.work}" loading="lazy">`)));
 $('#reel-grid').append(...C.reels.map(r => {
-  const b = el(`<button class="reel" type="button" aria-label="Play ${r.brand} reel"><video src="${r.video}" poster="${r.poster}" muted loop playsinline preload="none"></video><span>${r.brand}</span></button>`);
+  const b = el(`<button class="reel" type="button" aria-label="Play the ${r.brand} reel"><video src="${r.video}" poster="${r.poster}" muted loop playsinline preload="none"></video><span>${r.brand}</span></button>`);
   b.onclick = () => view(`<video src="${r.video}" controls autoplay loop playsinline></video>`);
   return b;
 }));
-$('#post-track').append(...C.posts.map(p => {
-  const b = el(`<button class="post" type="button" aria-label="Open ${p.brand} post"><img src="${p.image}" alt="" draggable="false"></button>`);
-  b.onclick = () => view(`<img src="${p.image}" alt="Instagram post for ${p.brand}">`);
-  return b;
-}));
-$('#screen').append(el(C.site.video
-  ? `<video src="${C.site.video}" muted loop playsinline aria-label="${C.site.alt}"></video>`
-  : `<picture><source media="(orientation: portrait)" srcset="${C.site.mobile}"><img src="${C.site.desktop}" alt="${C.site.alt}"></picture>`));
+
+const clip = `<svg viewBox="0 0 15 40" aria-hidden="true"><rect x="1.5" width="12" height="40" rx="3.5" fill="url(#clip)"/><rect x="4" y="13.5" width="7" height="1.2" rx=".6" fill="#fff" opacity=".35"/></svg>`;
+$('#track').append(
+  el(`<svg aria-hidden="true"><defs><linearGradient id="clip"><stop stop-color="#14151c"/><stop offset=".3" stop-color="#4b4e5c"/><stop offset=".5" stop-color="#23252f"/><stop offset="1" stop-color="#0c0d14"/></linearGradient></defs>
+    <path fill="none" stroke="#0c0d14" stroke-opacity=".07" stroke-width="3" transform="translate(0 5)"/><path fill="none" stroke="#2a2c38" stroke-width="1.6"/></svg>`),
+  ...C.posts.map(p => {
+    const b = el(`<button class="post" type="button" aria-label="Open the ${p.brand} post">${clip}<img src="${p.image}" alt="" draggable="false"></button>`);
+    b.onclick = () => view(`<img src="${p.image}" alt="Instagram post for ${p.brand}">`);
+    return b;
+  }),
+);
+$('#site-name').textContent = C.site.name;
+$('#site-d').src = C.site.desktop;
+$('#site-d').alt = `${C.site.name} website on desktop`;
+$('#site-m').src = C.site.mobile;
+$('#site-m').alt = `${C.site.name} website on a phone`;
+$('#service-list').append(...C.services.map(([a, b]) => el(`<li><h3>${a}</h3><p>${b}</p></li>`)));
 $('#result-list').append(...C.results.map(r => {
-  const li = el(`<li><i></i><p class="num">${r.value.toFixed(r.decimals)}${r.suffix}</p><p>${r.label}</p><p>${r.brand}</p></li>`);
+  const li = el(`<li><p class="num">${r.value.toFixed(r.decimals)}${r.suffix}</p><p>${r.label}</p><p>${r.brand}</p></li>`);
   if (r.proof) {
-    const b = el(`<button class="proof" type="button"><img src="${r.proof}" alt="">See the proof</button>`);
+    const b = el(`<button class="proof" type="button"><img src="${r.proof}" alt="" loading="lazy">See the proof</button>`);
     b.onclick = () => view(`<img src="${r.proof}" alt="Screenshot: ${r.label}, ${r.brand}">`);
     li.append(b);
   }
@@ -51,32 +62,47 @@ $('#result-list').append(...C.results.map(r => {
 
 /* ---------- viewer ---------- */
 const dialog = $('#viewer');
-let lenis;
 function view(html) {
   $('.viewer-body').innerHTML = html;
-  lenis?.stop();
   dialog.showModal();
 }
 $('button', dialog).onclick = () => dialog.close();
 dialog.onclick = e => { if (e.target === dialog) dialog.close(); };
-dialog.onclose = () => {
-  if (dialog.open) return;
-  $('.viewer-body').innerHTML = '';
-  lenis?.start();
-};
+dialog.onclose = () => { if (!dialog.open) $('.viewer-body').innerHTML = ''; };
 
-/* ---------- play videos only while they are on screen ---------- */
-const videos = $$('main video');
+/* ---------- motion ---------- */
 if (calm) {
-  videos.forEach(v => { v.controls = !v.closest('button'); });
-  const set = () => { cutFrame(); drawFrame(0.05); };
-  document.fonts.ready.then(set);
-  addEventListener('resize', set);
+  root.classList.remove('loading');
+  $('#showreel').controls = true;
 } else {
-  const io = new IntersectionObserver(es => es.forEach(({ target, isIntersecting }) => {
-    if (isIntersecting) target.play().catch(() => {});
-    else target.pause();
+  const seen = new Set();
+  const play = v => { if (seen.has(v)) v.play().catch(() => {}); };
+  const io = new IntersectionObserver(es => es.forEach(({ target: v, isIntersecting }) => {
+    if (isIntersecting) seen.add(v);
+    else { seen.delete(v); v.pause(); }
+    if (v.id === 'showreel' || v.readyState > 2) play(v);
   }));
-  videos.forEach(v => io.observe(v));
-  lenis = start();
+  $$('main video').forEach(v => io.observe(v));
+  // Setting up a video can stall the page for a moment, so reels load one at a time and only while scrolling is still
+  let moved = 0;
+  addEventListener('scroll', () => { moved = performance.now(); }, { passive: true });
+  const still = async () => {
+    while (performance.now() - moved < 200) await new Promise(r => setTimeout(r, 80));
+  };
+  let queue = Promise.resolve();
+  const near = new IntersectionObserver(es => es.forEach(({ target: v, isIntersecting }) => {
+    if (!isIntersecting) return;
+    near.unobserve(v);
+    queue = queue.then(still).then(() => new Promise(next => {
+      setTimeout(next, 3000);
+      v.addEventListener('canplay', () => { play(v); setTimeout(next, 150); }, { once: true });
+      v.preload = 'auto';
+    }));
+  }), { rootMargin: '250% 0px' });
+  $$('.reel video').forEach(v => near.observe(v));
+  const release = motion();
+  if (location.hash || scrollY > 10) {
+    root.classList.remove('loading');
+    release({ x: innerWidth / 2, y: -20, s: 10 });
+  } else document.fonts.ready.then(() => intro(release));
 }
