@@ -91,9 +91,9 @@ h1 { font-size: clamp(46px, 8.5vw, 150px); letter-spacing: -.055em; line-height:
 .posts .head { padding-top: 24px; margin-bottom: 0; width: 100%; }
 #track { position: relative; flex: 1; will-change: transform; }
 #track > svg { position: absolute; left: 0; top: 0; overflow: visible; }
-.post { position: absolute; left: 0; top: 0; height: var(--ph); aspect-ratio: 4 / 5; padding: 0; border: 0; background: none; transform-origin: 50% 0; will-change: transform; }
+.post { position: absolute; left: 0; top: 0; height: var(--ph); aspect-ratio: 4 / 5; padding: 0; border: 0; background: none; transform-origin: 50% -24px; will-change: transform; }
 .post img { width: 100%; height: 100%; object-fit: cover; padding: 10px; background: #fff; border-radius: 5px; box-shadow: 0 0 0 1px #0c0d140a, 0 2px 4px #0c0d140d, 0 14px 28px -6px #0c0d1420, 0 40px 60px -24px #0c0d142e; }
-.post svg { position: absolute; z-index: 1; left: 50%; top: -15px; width: 15px; height: 40px; margin-left: -7.5px; filter: drop-shadow(0 2px 2px #0c0d1433); }
+.post svg { position: absolute; z-index: 1; left: 50%; top: -29px; width: 15px; height: 40px; margin-left: -7.5px; filter: drop-shadow(0 2px 2px #0c0d1433); }
 
 /* Websites */
 .devices { display: grid; grid-template-columns: 1fr auto; gap: clamp(14px, 2vw, 32px); height: min(74vh, 52vw); }

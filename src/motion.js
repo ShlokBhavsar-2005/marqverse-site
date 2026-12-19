@@ -49,7 +49,7 @@ export function motion() {
   const swing = cards.map((_, i) => ({ a: 0, v: 0, w: 7.2 + (i % 3) * 0.7, rest: [-1.1, 0.8, -0.5, 1.2, -0.8][i % 5] }));
   function layPosts() {
     const mobile = W <= 800, room = track.clientHeight, dip = Math.min(room * 0.1, 64);
-    const ph = Math.min(room - dip - 96, mobile ? W * 1.02 : 620), pw = ph * 0.8;
+    const ph = Math.min(room - dip - 110, mobile ? W * 1.02 : 620), pw = ph * 0.8;
     track.style.setProperty('--ph', `${ph}px`);
     const gap = pw * (mobile ? 1.16 : 1.28), lead = mobile ? W / 2 : W * 0.2 + pw / 2, total = lead * 2 + gap * (cards.length - 1);
     hang.travel = Math.max(0, total - W);
@@ -65,7 +65,7 @@ export function motion() {
     cord.setAttribute('width', total);
     cord.setAttribute('height', room);
     $$('path', cord).forEach(p => p.setAttribute('d', d));
-    cards.forEach((c, i) => { c.style.left = `${hang.pts[i][0] - pw / 2}px`; c.style.top = `${hang.pts[i][1] + 10}px`; });
+    cards.forEach((c, i) => { c.style.left = `${hang.pts[i][0] - pw / 2}px`; c.style.top = `${hang.pts[i][1] + 24}px`; });
     hang.x = NaN;
   }
   function stepPosts(dt) {
