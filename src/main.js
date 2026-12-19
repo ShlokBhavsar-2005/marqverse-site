@@ -1,9 +1,10 @@
 import './style.css';
 import * as C from './content.js';
-import { $, $$ } from './util.js';
+import { $, $$, spring } from './util.js';
 import { logo } from './logo.js';
 import { motion } from './motion.js';
 import { intro } from './intro.js';
+import { reveal } from './reveal.js';
 
 const root = document.documentElement;
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -100,9 +101,11 @@ if (calm) {
     }));
   }), { rootMargin: '250% 0px' });
   $$('.reel video').forEach(v => near.observe(v));
-  const release = motion();
+  root.style.setProperty('--spring', spring(0.5));
+  const watch = reveal(), release = motion();
   if (location.hash || scrollY > 10) {
     root.classList.remove('loading');
     release({ x: innerWidth / 2, y: -20, s: 10 });
-  } else document.fonts.ready.then(() => intro(release));
+    watch();
+  } else document.fonts.ready.then(() => intro(release, watch));
 }

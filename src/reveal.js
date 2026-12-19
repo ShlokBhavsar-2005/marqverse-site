@@ -1,0 +1,44 @@
+// Text hops in word by word, with the same bounce as the dot, the first time it comes into view.
+import { $$ } from './util.js';
+
+const TEXT = 'h2, .head > p, .hero-row > p, .brands > p, .lead, .steps h3, .steps p, #service-list h3, #service-list p, #result-list p, footer p';
+
+// Wraps each word, leaving real spaces and inner elements (the dot, no-wrap groups) as they are
+function split(node) {
+  for (const n of [...node.childNodes]) {
+    if (n.nodeType === 1) split(n);
+    if (n.nodeType !== 3 || !n.data.trim()) continue;
+    const out = document.createDocumentFragment();
+    for (const part of n.data.split(/(\s+)/)) {
+      if (!part.trim()) { out.append(part); continue; }
+      const w = document.createElement('span');
+      w.className = 'w';
+      w.textContent = part;
+      out.append(w);
+    }
+    n.replaceWith(out);
+  }
+}
+
+// Hides the text ready for its entrance and returns a function that starts watching
+export function reveal() {
+  const items = $$(TEXT);
+  items.forEach(split);
+  for (const e of $$('.actions, #result-list li')) {
+    const buttons = $$('.btn, .proof', e);
+    buttons.forEach(b => b.classList.add('w'));
+    if (buttons.length) items.push(e.matches('.actions') ? e : buttons[0]);
+  }
+  items.forEach(e => {
+    e.classList.add('hop');
+    $$('.w', e).forEach((w, i, all) => w.style.setProperty('--i', i * Math.min(1, 14 / all.length)));
+  });
+  const io = new IntersectionObserver(es => {
+    es.filter(e => e.isIntersecting).forEach(({ target }, i) => {
+      io.unobserve(target);
+      target.style.setProperty('--d', `${Math.min(i, 8) * 70}ms`);
+      target.classList.add('in');
+    });
+  }, { rootMargin: '0px 0px -24px' });
+  return () => items.forEach(e => io.observe(e));
+}
