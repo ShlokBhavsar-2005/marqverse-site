@@ -1,5 +1,8 @@
 @import '@fontsource-variable/host-grotesk/index.css';
 
+/* Licensed font. The file holds only the letters in the tagline: remake it if the wording changes */
+@font-face { font-family: 'Brittany Signature'; src: url('/fonts/brittany-tagline.woff') format('woff'); font-display: block; }
+
 :root {
   --ink: #0c0d14; --soft: #62656f; --hair: #e6e7eb; --mist: #f5f5f7;
   --brand: linear-gradient(135deg, #00e0ff, #1d5bff 48%, #9a12ff);
@@ -56,8 +59,9 @@ h2 { font-size: clamp(40px, 4.6vw, 76px); }
 .actions { display: flex; flex-wrap: wrap; gap: 10px; }
 
 /* Hero */
-.hero { padding-top: clamp(56px, 11vh, 130px); }
-h1 { font-size: clamp(46px, 8.5vw, 150px); letter-spacing: -.055em; line-height: .98; }
+.hero { padding-top: clamp(28px, 5vh, 64px); }
+h1, .say { font-family: 'Brittany Signature', 'Host Grotesk Variable', cursive; font-weight: 400; letter-spacing: 0; line-height: 1.3; }
+h1 { font-size: min(9.8vw, 176px); padding-bottom: .3em; } h1 .dot { margin-left: .1em; }
 .hero-row { display: flex; justify-content: space-between; align-items: flex-end; gap: 32px; margin-top: clamp(32px, 6vh, 64px); }
 .hero-row p { max-width: 44ch; font-size: clamp(18px, 1.45vw, 23px); line-height: 1.45; color: var(--soft); text-wrap: pretty; }
 .showreel { margin: clamp(48px, 8vh, 88px) var(--gut) 0; height: calc(100svh - var(--nav) - 32px); border-radius: 24px; overflow: hidden; background: var(--mist); }
@@ -131,12 +135,12 @@ footer { display: flex; align-items: flex-end; justify-content: space-between; g
 /* Intro */
 #intro { position: fixed; z-index: 100; inset: -2px -2px -24px; background: #fff; } #intro .logo { position: absolute; left: 50%; top: calc(50vh + 2px); width: min(620px, 78vw); transform: translate(-50%, -50%); will-change: transform; }
 
-.say { position: absolute; font-size: 100px; font-weight: 500; letter-spacing: -.055em; line-height: .98; white-space: nowrap; }
+.say { position: absolute; font-size: 100px; padding: .24em .1em .42em 0; white-space: nowrap; }
 .ln { display: block; width: max-content; } .sw { display: inline-block; }
-.piece { position: relative; z-index: 1; display: inline-block; width: 1em; height: 1em; vertical-align: -.03em; margin: 0 .1em 0 -.07em; }
-.ln > .piece:first-child { margin-left: 0; }
-.slot { display: inline-block; clip-path: inset(-20% -20% -30% -.3em); }
-.slot .sw:not(.plain) { color: var(--ink); background: linear-gradient(100deg, #00e0ff, #1a6eee 45%, #2d08e2); -webkit-background-clip: text; background-clip: text; padding: .1em .06em; margin: -.1em -.06em; }
+.piece { position: relative; z-index: 1; display: inline-block; width: 1.1em; height: 1.1em; vertical-align: -.22em; margin: -.3em .12em -.3em 0; }
+.tall .ln:last-child { padding-left: .22em; }
+.slot { display: inline-block; padding: 1em .4em 1em .42em; margin: -1em -.4em -1em -.42em; -webkit-mask: linear-gradient(90deg, #0000, #000 .25em); mask: linear-gradient(90deg, #0000, #000 .25em); }
+.slot .sw:not(.plain) { color: var(--ink); background: linear-gradient(100deg, #00e0ff, #1a6eee 45%, #2d08e2); -webkit-background-clip: text; background-clip: text; padding: .8em .3em; margin: -.8em -.3em; }
 
 #viewer { margin: auto; padding: 0; border: 0; background: none; max-width: 94vw; max-height: 94vh; overflow: visible; }
 #viewer[open] { display: grid; justify-items: center; gap: 14px; } #viewer::backdrop { background: #0c0d14eb; }
@@ -157,8 +161,8 @@ footer { display: flex; align-items: flex-end; justify-content: space-between; g
 @media (max-width: 800px) {
   :root { --nav: 64px; --gap: 104px; }
   .nav-logo { width: 146px; } .nav nav { gap: 18px; } .nav nav a:nth-child(n+2):not(:last-child) { display: none; }
-  h1 { font-size: 13.2vw; } h2 { font-size: 44px; }
-  .hero { padding-top: 9vh; } .hero-row { flex-direction: column; align-items: flex-start; }
+  h1 { font-size: min(20vw, 112px); line-height: 1.3; } h1 .nb { margin-left: .2em; } h2 { font-size: 44px; }
+  .hero { padding-top: 4vh; } .hero-row { flex-direction: column; align-items: flex-start; }
   .showreel { height: 62svh; border-radius: 18px; }
   .brands ul { flex: 1 0 100%; display: grid; grid-template-columns: 1fr 1fr; justify-items: start; } .brands img { height: 28px; max-width: 100%; }
   .head { flex-direction: column; gap: 10px; } .split { grid-template-columns: 1fr; }

@@ -107,5 +107,5 @@ if (calm) {
     root.classList.remove('loading');
     release({ x: innerWidth / 2, y: -20, s: 10 });
     watch();
-  } else document.fonts.ready.then(() => intro(release, watch));
+  } else document.fonts.load('80px "Brittany Signature"').catch(() => {}).then(() => document.fonts.ready).then(() => intro(release, watch));
 }
