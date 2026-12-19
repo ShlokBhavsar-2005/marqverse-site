@@ -9,25 +9,23 @@ const HOP = spring(0.5), LAND = spring(0.74);
 
 const PIECE = `<svg class="piece" viewBox="4 2 94 94" aria-hidden="true"><defs><linearGradient id="piece" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#00eeff"/><stop offset=".5" stop-color="#1a6eee"/><stop offset="1" stop-color="#2d08e2"/></linearGradient></defs>
 <path fill="url(#piece)" d="M13 26H29C33.5 26 34.5 23 32 20A10 10 0 1 1 48 20C45.5 23 46.5 26 51 26H67Q74 26 74 33V49C74 53.5 77 54.5 80 52A10 10 0 1 1 80 68C77 65.5 74 66.5 74 71V87Q74 94 67 94H51C46.5 94 45.5 91 48 88A10 10 0 1 0 32 88C34.5 91 33.5 94 29 94H13Q6 94 6 87V71C6 66.5 9 65.5 12 68A10 10 0 1 0 12 52C9 54.5 6 53.5 6 49V33Q6 26 13 26Z"/></svg>`;
-const WIDE = [['Let’s', 'build', 'something'], ['amazing', 'together']];
-const MID = [['Let’s', 'build'], ['something'], ['amazing', 'together']];
+const WIDE = [['Let’s', 'build'], ['something'], ['amazing', 'together']];
 const TALL = [['Let’s'], ['build'], ['something'], ['amazing'], ['together']];
 
-// Lays the tagline out as large as the page allows, in whichever arrangement covers the most of it
+// Lays the tagline out as large as the page allows, in whichever arrangement comes out bigger
 function tagline(box) {
   const gut = parseFloat(getComputedStyle($('.hero')).paddingLeft), nav = $('.nav').offsetHeight;
-  const room = [document.documentElement.clientWidth - gut * 2, innerHeight - nav - 24];
-  const [best] = [WIDE, MID, TALL].map(lines => {
+  const room = [document.documentElement.clientWidth - gut * 2, innerHeight - nav - 48];
+  const [best] = [WIDE, TALL].map(lines => {
     const p = document.createElement('p');
-    p.className = lines === TALL ? 'say tall' : 'say';
+    p.className = 'say';
     p.style.left = `${gut + 2}px`; // #intro sits 2px outside the page
     p.innerHTML = lines.map(l => `<span class="ln">${l.map(w => (w === 'build' ? `${PIECE}<span class="slot"><span class="sw">build</span></span>` : `<span class="sw">${w}</span>`)).join(' ')}</span>`).join('');
     box.append(p);
     const size = 100 * Math.min(room[0] / p.offsetWidth, room[1] / p.offsetHeight);
-    const area = p.offsetWidth * p.offsetHeight * size * size;
     p.remove();
-    return { p, size, area };
-  }).sort((a, b) => b.area - a.area);
+    return { p, size };
+  }).sort((a, b) => b.size - a.size);
   best.p.style.fontSize = `${best.size}px`;
   box.append(best.p);
   best.p.style.top = `${nav + 2 + (innerHeight - nav - best.p.offsetHeight) / 2}px`;
@@ -95,7 +93,7 @@ export async function intro(release, reveal) {
   play(piece, { transform: ['rotate(-140deg) scale(0)', 'none'] }, 950, 380, HOP);
   // a small squeeze, then the word slides out of the piece in its blue and turns to ink
   play(piece, { scale: ['1', '.86 1.06', '1.1 .94', '1'] }, 620, 950, 'ease-in-out');
-  play(said[1], { transform: ['translateX(-2.02em)', 'none'] }, 1000, 1130, LAND);
+  play(said[1], { transform: ['translateX(-118%)', 'none'] }, 1000, 1130, LAND);
   play(said[1], { color: ['#0c0d1400', '#0c0d14'] }, 600, 1650, 'ease');
   hop(said[2], 1750);
   hop(said[3], 2000);
@@ -103,7 +101,7 @@ export async function intro(release, reveal) {
   await wait(3250);
 
   // 4. each word flies to its place in the headline while the page appears behind
-  slot.style.mask = slot.style.webkitMask = 'none';
+  slot.style.clipPath = 'none';
   said[1].classList.add('plain');
   const spots = said.map((s, i) => [s.getBoundingClientRect(), words[i].getBoundingClientRect()]);
   const flights = said.map((s, i) => {
