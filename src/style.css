@@ -57,6 +57,8 @@ h2 { font-size: clamp(40px, 4.6vw, 76px); }
 
 /* Hero */
 .hero { padding-top: clamp(56px, 11vh, 130px); }
+/* Logo blue. The padding only gives the g and the curves room inside the gradient */
+.blue { color: transparent; background: linear-gradient(100deg, #00b8f5, #1a6eee 40%, #2d08e2); -webkit-background-clip: text; background-clip: text; padding: .1em .08em .25em; margin: -.1em -.08em -.25em; }
 h1 { font-size: clamp(46px, 8.5vw, 150px); letter-spacing: -.055em; line-height: .98; }
 .hero-row { display: flex; justify-content: space-between; align-items: flex-end; gap: 32px; margin-top: clamp(32px, 6vh, 64px); }
 .hero-row p { max-width: 44ch; font-size: clamp(18px, 1.45vw, 23px); line-height: 1.45; color: var(--soft); text-wrap: pretty; }
@@ -121,7 +123,7 @@ h1 { font-size: clamp(46px, 8.5vw, 150px); letter-spacing: -.055em; line-height:
 /* About */
 .lead { font-size: clamp(25px, 2.7vw, 44px); line-height: 1.18; letter-spacing: -.03em; text-wrap: pretty; }
 .steps { display: grid; grid-template-columns: 1fr 1fr; gap: 36px 40px; margin-top: clamp(48px, 8vh, 80px); }
-.steps h3 { font-size: 22px; letter-spacing: -.02em; margin-bottom: 8px; } .steps p { color: var(--soft); max-width: 34ch; }
+.steps h3 { font-size: clamp(22px, 1.9vw, 30px); letter-spacing: -.02em; margin-bottom: 8px; } .steps p { color: var(--soft); max-width: 34ch; }
 
 /* Contact and footer */
 .contact { padding-block: calc(var(--gap) * 1.25) var(--gap); }
@@ -157,7 +159,7 @@ footer { display: flex; align-items: flex-end; justify-content: space-between; g
 @media (max-width: 800px) {
   :root { --nav: 64px; --gap: 104px; }
   .nav-logo { width: 146px; } .nav nav { gap: 18px; } .nav nav a:nth-child(n+2):not(:last-child) { display: none; }
-  h1 { font-size: 13.2vw; } h2 { font-size: 44px; }
+  h1 { font-size: 10vw; line-height: 1.04; } h2 { font-size: 44px; }
   .hero { padding-top: 9vh; } .hero-row { flex-direction: column; align-items: flex-start; }
   .showreel { height: 62svh; border-radius: 18px; }
   .brands ul { flex: 1 0 100%; display: grid; grid-template-columns: 1fr 1fr; justify-items: start; } .brands img { height: 28px; max-width: 100%; }

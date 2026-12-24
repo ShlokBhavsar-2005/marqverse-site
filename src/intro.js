@@ -10,6 +10,7 @@ const HOP = spring(0.5), LAND = spring(0.74);
 const PIECE = `<svg class="piece" viewBox="4 2 94 94" aria-hidden="true"><defs><linearGradient id="piece" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#00eeff"/><stop offset=".5" stop-color="#1a6eee"/><stop offset="1" stop-color="#2d08e2"/></linearGradient></defs>
 <path fill="url(#piece)" d="M13 26H29C33.5 26 34.5 23 32 20A10 10 0 1 1 48 20C45.5 23 46.5 26 51 26H67Q74 26 74 33V49C74 53.5 77 54.5 80 52A10 10 0 1 1 80 68C77 65.5 74 66.5 74 71V87Q74 94 67 94H51C46.5 94 45.5 91 48 88A10 10 0 1 0 32 88C34.5 91 33.5 94 29 94H13Q6 94 6 87V71C6 66.5 9 65.5 12 68A10 10 0 1 0 12 52C9 54.5 6 53.5 6 49V33Q6 26 13 26Z"/></svg>`;
 const WIDE = [['Let’s', 'build'], ['something'], ['amazing', 'together']];
+const BLUE = ['amazing', 'together'];
 const TALL = [['Let’s'], ['build'], ['something'], ['amazing'], ['together']];
 
 // Lays the tagline out as large as the page allows, in whichever arrangement comes out bigger
@@ -20,12 +21,13 @@ function tagline(box) {
     const p = document.createElement('p');
     p.className = 'say';
     p.style.left = `${gut + 2}px`; // #intro sits 2px outside the page
-    p.innerHTML = lines.map(l => `<span class="ln">${l.map(w => (w === 'build' ? `${PIECE}<span class="slot"><span class="sw">build</span></span>` : `<span class="sw">${w}</span>`)).join(' ')}</span>`).join('');
+    p.innerHTML = lines.map(l => `<span class="ln">${l.map(w => (w === 'build' ? `${PIECE}<span class="slot"><span class="sw">build</span></span>` : `<span class="sw${BLUE.includes(w) ? ' blue' : ''}">${w}</span>`)).join(' ')}</span>`).join('');
     box.append(p);
     const size = 100 * Math.min(room[0] / p.offsetWidth, room[1] / p.offsetHeight);
     p.remove();
     return { p, size };
   }).sort((a, b) => b.size - a.size);
+  if (innerWidth <= 800) best.size *= 0.8; // calmer on phones
   best.p.style.fontSize = `${best.size}px`;
   box.append(best.p);
   best.p.style.top = `${nav + 2 + (innerHeight - nav - best.p.offsetHeight) / 2}px`;

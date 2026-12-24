@@ -8,7 +8,8 @@ export const preview = true;
 
 export const contact = {
   email: 'marqverse@gmail.com',
-  instagram: 'https://www.instagram.com/marqverse_',
+  phone: '+91 94297 39106',
+  instagram: 'https://www.instagram.com/marqverse_/',
 };
 
 export const showreel = { video: 'media/showreel/showreel.mp4', poster: 'media/showreel/showreel.jpg' };
