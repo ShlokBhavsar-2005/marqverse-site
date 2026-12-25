@@ -28,8 +28,8 @@ export function reveal() {
     $$('.btn', e).forEach(b => b.classList.add('w'));
     items.push(e);
   }
-  // logos and result cards pop in whole
-  for (const e of $$('#logos li, #result-list li')) {
+  // logos and the results panel come in whole
+  for (const e of $$('#logos li, #result-list')) {
     e.classList.add('w', 'pop');
     items.push(e);
   }

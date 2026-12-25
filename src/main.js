@@ -51,12 +51,7 @@ $('#site-d').alt = `${C.site.name} website on desktop`;
 $('#site-m').src = C.site.mobile;
 $('#site-m').alt = `${C.site.name} website on a phone`;
 $('#service-list').append(...C.services.map(([a, b]) => el(`<li><h3>${a}</h3><p>${b}</p></li>`)));
-const { sales, budget, time } = C.results;
-$('#result-list').append(
-  el(`<li class="sales"><div class="orb"></div><div class="orb-text"><p class="label">${sales[2]}</p><p class="num">${sales[0]}</p><p class="unit">${sales[1]}</p></div></li>`),
-  el(`<li><i class="seed"></i><p class="num">${budget[0]}</p><p class="label">${budget[1]}</p></li>`),
-  el(`<li><div class="months">${'<i></i>'.repeat(6)}</div><p class="num">${time[0]}</p><p class="label">${time[1]}</p></li>`),
-);
+$('#result-list').append(...C.results.map(([value, label]) => el(`<li><p class="label">${label}</p><p class="num">${value}</p></li>`)));
 
 /* ---------- viewer ---------- */
 const dialog = $('#viewer');
