@@ -11,6 +11,27 @@ const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 root.classList.toggle('calm', calm);
 if (!location.hash) history.scrollRestoration = 'manual';
 
+/* ---------- light and dark ---------- */
+const themeButton = $('#theme');
+const paint = dark => {
+  root.classList.toggle('dark', dark);
+  themeButton.setAttribute('aria-pressed', dark);
+  $('meta[name=theme-color]').content = dark ? '#0a0b12' : '#ffffff';
+};
+paint(root.classList.contains('dark'));
+themeButton.onclick = () => {
+  const dark = !root.classList.contains('dark');
+  try { localStorage.theme = dark ? 'dark' : 'light'; } catch { /* private mode: just not remembered */ }
+  if (calm || !document.startViewTransition) return paint(dark);
+  // the new theme opens as a circle from the button
+  const r = themeButton.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
+  const far = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+  document.startViewTransition(() => paint(dark)).ready.then(() => root.animate(
+    { clipPath: [`circle(0 at ${x}px ${y}px)`, `circle(${far}px at ${x}px ${y}px)`] },
+    { duration: 650, easing: 'cubic-bezier(.65,0,.2,1)', pseudoElement: '::view-transition-new(root)' },
+  )).catch(() => {});
+};
+
 /* ---------- fill in content ---------- */
 const el = html => {
   const t = document.createElement('template');

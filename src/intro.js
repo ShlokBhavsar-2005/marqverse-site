@@ -35,7 +35,7 @@ function tagline(box) {
 }
 
 export async function intro(release, reveal) {
-  const root = document.documentElement, home = $('.nav-logo .logo'), words = $$('h1 .hw'), links = $$('.nav nav a');
+  const root = document.documentElement, home = $('.nav-logo .logo'), words = $$('h1 .hw'), links = $$('.nav nav a, #theme');
   const box = document.createElement('div');
   box.id = 'intro';
   box.setAttribute('aria-hidden', 'true');
@@ -97,7 +97,7 @@ export async function intro(release, reveal) {
   // a small squeeze, then the word slides out of the piece in its blue and turns to ink
   play(piece, { scale: ['1', '.86 1.06', '1.1 .94', '1'] }, 620, 950, 'ease-in-out');
   play(said[1], { transform: ['translateX(-118%)', 'none'] }, 1000, 1130, LAND);
-  play(said[1], { color: ['#0c0d1400', '#0c0d14'] }, 600, 1650, 'ease');
+  play(said[1], { color: ['transparent', getComputedStyle(root).color] }, 600, 1650, 'ease');
   hop(said[2], 1750);
   hop(said[3], 2000);
   hop(said[4], 2250);
@@ -112,7 +112,7 @@ export async function intro(release, reveal) {
     s.style.transformOrigin = '0 0';
     return play(s, { transform: ['none', `translate(${to.left - from.left}px,${to.top - from.top}px) scale(${to.width / from.width})`] }, 1050, i * 45, LAND).finished;
   });
-  play(box, { backgroundColor: ['#fff', '#fff0'] }, 450, 300, 'ease');
+  play(box, { backgroundColor: [getComputedStyle(box).backgroundColor, 'transparent'] }, 450, 300, 'ease');
   links.forEach((l, i) => {
     l.style.opacity = '';
     play(l, { opacity: [0, 1], transform: ['translateY(10px)', 'none'] }, 700, 450 + i * 60, HOP, 'backwards');

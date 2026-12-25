@@ -9,7 +9,7 @@
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#ffffff">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<script>document.documentElement.classList.add('loading')</script>
+<script>document.documentElement.classList.add('loading');try{if(localStorage.theme==='dark'){document.documentElement.classList.add('dark');document.querySelector('meta[name=theme-color]').content='#0a0b12'}}catch{}</script>
 </head>
 <body>
 <a class="skip" href="#work">Skip to our work</a>
@@ -22,6 +22,7 @@
     <a href="#work">Work</a>
     <a href="#results">Results</a>
     <a href="#contact">Contact</a>
+    <button id="theme" type="button" aria-label="Dark mode" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><mask id="bite"><rect width="24" height="24" fill="#fff"/><circle class="bite" cx="17" cy="7.5" r="7" fill="#000"/></mask><circle class="disc" cx="12" cy="12" r="8.5" fill="currentColor" mask="url(#bite)"/><path class="rays" d="M12 1.5v2.6M12 19.9v2.6M1.5 12h2.6M19.9 12h2.6M4.6 4.6l1.8 1.8M17.6 17.6l1.8 1.8M4.6 19.4l1.8-1.8M17.6 6.4l1.8-1.8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
   </nav>
 </header>
 <i id="flyer" aria-hidden="true"></i>

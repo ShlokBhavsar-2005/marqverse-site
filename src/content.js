@@ -26,7 +26,7 @@ export const services = [
   ['Business consultation', 'Ideas, planning, scaling'],
 ];
 
-// Client logos: SVG, or PNG with a transparent background
+// Client logos: SVG, or PNG with a transparent background (needed for dark mode, which shows them in white)
 export const clients = [
   { name: 'Saffron House', logo: 'media/brands/brand-1.svg' },
   { name: 'Ovela Skin', logo: 'media/brands/brand-2.svg' },
