@@ -58,8 +58,8 @@ export const site = {
 };
 
 // Real overall figures for all clients together, given by the agency on 25 December 2026
-export const results = [
-  ['₹61 lakh+', 'sales generated till now'],
-  ['₹86,000', 'total marketing budget till now'],
-  ['6 months', 'is how long it took'],
-];
+export const results = {
+  sales: ['₹61', 'lakh+', 'Sales generated'],
+  budget: ['₹86,000', 'Total marketing budget'],
+  time: ['6 months', 'Time taken, till now'],
+};
