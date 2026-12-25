@@ -1,7 +1,5 @@
 // Pinned scenes and the travelling dot. One loop runs only while something is moving.
-import * as C from './content.js';
 import { $, $$ } from './util.js';
-import { Liquid } from './liquid.js';
 
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const rect = e => e.getBoundingClientRect();
@@ -9,39 +7,6 @@ const ease = t => (t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2);
 
 export function motion() {
   let W, H, NAV, running = false, last = 0;
-
-  /* ---------- selected work: scrolling picks a project, the melt runs on its own clock ---------- */
-  const work = $('#work'), canvas = $('#liquid'), labels = $$('#now div');
-  const melt = { x: 0, v: 0, drawn: -1 };
-  let liquid, stale = true;
-  try {
-    liquid = new Liquid(canvas, C.projects, () => { stale = true; wake(); });
-  } catch {
-    canvas.style.background = `center/cover url(${C.projects[0].image})`;
-  }
-  function stepWork(dt) {
-    const r = rect(work);
-    const p = clamp((NAV - r.top) / (r.height - (H - NAV)), 0, 1);
-    const n = C.projects.length - 1, target = Math.round(p * n);
-    labels.forEach((l, i) => {
-      l.classList.toggle('on', i === target);
-      l.classList.toggle('past', i < target);
-    });
-    const w = 5.2; // critically damped spring: no bounce, no sudden start
-    melt.v += (w * w * (target - melt.x) - 2 * w * melt.v) * dt;
-    melt.x = clamp(melt.x + melt.v * dt, 0, n);
-    if (Math.abs(target - melt.x) < 0.0015 && Math.abs(melt.v) < 0.01) {
-      melt.x = target;
-      melt.v = 0;
-    }
-    const visible = r.top < H && r.bottom > 0;
-    if (visible && liquid && (stale || melt.x !== melt.drawn)) {
-      liquid.draw(melt.x);
-      melt.drawn = melt.x;
-      stale = false;
-    }
-    return melt.x !== target;
-  }
 
   /* ---------- posts on the line ---------- */
   const posts = $('#posts'), track = $('#track'), cards = $$('.post');
@@ -105,7 +70,8 @@ export function motion() {
     if (!fly.ready) return false;
     let el = dots[0];
     for (const d of dots) if (rect(d).top < H * 0.82) el = d;
-    const parked = rect(el).top < NAV - 4;
+    // the headline's exclamation mark lets go of its dot as soon as the page starts moving
+    const parked = el === dots[0] ? scrollY > 70 : rect(el).top < NAV - 4;
     const id = parked ? `nav${el.dataset.nav || '#work'}` : dots.indexOf(el);
     if (fly.key?.id !== id) {
       const now = fly.at || place({ el });
@@ -139,7 +105,7 @@ export function motion() {
   function frame(t) {
     const dt = clamp((t - last) / 1000, 0.001, 1 / 30);
     last = t;
-    const busy = [stepWork(dt), stepPosts(dt), stepDot(dt)].some(Boolean);
+    const busy = [stepPosts(dt), stepDot(dt)].some(Boolean);
     if (busy || scrolled) {
       scrolled = false;
       requestAnimationFrame(frame);
@@ -157,8 +123,6 @@ export function motion() {
     W = document.documentElement.clientWidth;
     H = innerHeight;
     NAV = $('.nav').offsetHeight;
-    liquid?.resize();
-    stale = true;
     layPosts();
     wake();
   }

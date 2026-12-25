@@ -1,7 +1,7 @@
 // Text hops in word by word, with the same bounce as the dot, the first time it comes into view.
 import { $$ } from './util.js';
 
-const TEXT = 'h2, .head > p, .hero-row > p, .brands > p, .lead, .steps h3, .steps p, #service-list h3, #service-list p, #result-list p, footer p';
+const TEXT = 'h2, .head > p, .hero-row > p, .lead, .steps h3, .steps p, #service-list h3, #service-list p, footer p';
 
 // Wraps each word, leaving real spaces and inner elements (the dot, no-wrap groups) as they are
 function split(node) {
@@ -24,10 +24,14 @@ function split(node) {
 export function reveal() {
   const items = $$(TEXT);
   items.forEach(split);
-  for (const e of $$('.actions, #result-list li')) {
-    const buttons = $$('.btn, .proof', e);
-    buttons.forEach(b => b.classList.add('w'));
-    if (buttons.length) items.push(e.matches('.actions') ? e : buttons[0]);
+  for (const e of $$('.actions')) {
+    $$('.btn', e).forEach(b => b.classList.add('w'));
+    items.push(e);
+  }
+  // logos and result cards pop in whole
+  for (const e of $$('#logos li, #result-list li')) {
+    e.classList.add('w', 'pop');
+    items.push(e);
   }
   items.forEach(e => {
     e.classList.add('hop');

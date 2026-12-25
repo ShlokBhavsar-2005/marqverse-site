@@ -26,19 +26,19 @@ export const services = [
   ['Business consultation', 'Ideas, planning, scaling'],
 ];
 
-// 3 to 5 brands. image: at least 2000px wide. Use `video` instead of `image` for a moving one.
-export const projects = [
-  { name: 'Saffron House', work: 'Reels and posts', image: 'media/projects/project-1.jpg', logo: 'media/brands/brand-1.svg' },
-  { name: 'Ovela Skin', work: 'Branding and content', image: 'media/projects/project-2.jpg', logo: 'media/brands/brand-2.svg' },
-  { name: 'Forge Gym', work: 'Meta Ads and reels', image: 'media/projects/project-3.jpg', logo: 'media/brands/brand-3.svg' },
-  { name: 'Terrace Homes', work: 'Website and launch', image: 'media/projects/project-4.jpg', logo: 'media/brands/brand-4.svg' },
+// Client logos: SVG, or PNG with a transparent background
+export const clients = [
+  { name: 'Saffron House', logo: 'media/brands/brand-1.svg' },
+  { name: 'Ovela Skin', logo: 'media/brands/brand-2.svg' },
+  { name: 'Forge Gym', logo: 'media/brands/brand-3.svg' },
+  { name: 'Terrace Homes', logo: 'media/brands/brand-4.svg' },
 ];
 
 // Vertical 9:16
 export const reels = [1, 2, 3, 4].map((n, i) => ({
   video: `media/reels/reel-${n}.mp4`,
   poster: `media/reels/reel-${n}.jpg`,
-  brand: projects[i].name,
+  brand: clients[i].name,
 }));
 
 // Portrait 4:5
@@ -57,9 +57,9 @@ export const site = {
   name: 'Terrace Homes',
 };
 
-// proof: path to a screenshot, or null when there is none.
+// Real overall figures for all clients together, given by the agency on 25 December 2026
 export const results = [
-  { value: 1.4, decimals: 1, suffix: 'M', label: 'accounts reached in one month', brand: 'Saffron House', proof: 'media/proof/proof-1.jpg' },
-  { value: 3.2, decimals: 1, suffix: 'x', label: 'return on ad spend', brand: 'Forge Gym', proof: 'media/proof/proof-2.jpg' },
-  { value: 68, decimals: 0, suffix: '%', label: 'more enquiries after the new website', brand: 'Terrace Homes', proof: null },
+  ['₹61 lakh+', 'sales generated till now'],
+  ['₹86,000', 'total marketing budget till now'],
+  ['6 months', 'is how long it took'],
 ];

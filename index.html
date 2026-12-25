@@ -17,10 +17,10 @@
 <header class="nav">
   <a class="nav-logo" href="#top" aria-label="Marqverse, back to top"></a>
   <nav aria-label="Main">
-    <a href="#work">Work</a>
-    <a href="#services">Services</a>
-    <a href="#results">Results</a>
     <a href="#about">About</a>
+    <a href="#services">Services</a>
+    <a href="#work">Work</a>
+    <a href="#results">Results</a>
     <a href="#contact">Contact</a>
   </nav>
 </header>
@@ -28,7 +28,7 @@
 
 <main>
   <section id="top" class="hero wrap">
-    <h1><span class="hw">Let’s</span> <span class="hw">build</span> <span class="hw">something</span> <span class="hw blue">amazing</span> <span class="nb"><span class="hw blue">together</span><i class="dot"></i></span></h1>
+    <h1><span class="hw">Let’s</span> <span class="hw">build</span> <span class="hw">something</span> <span class="hw blue">amazing</span> <span class="nb"><span class="hw blue">together</span><span class="bang"><i class="dot" data-nav="#about"></i></span></span></h1>
     <div class="hero-row">
       <p>Marqverse is a social media marketing agency in Ahmedabad. We create your reels, posts, ads and website, and run them for you.</p>
       <div class="actions"><a class="btn" href="#work">See our work</a><a class="btn line" href="#contact">Get in touch</a></div>
@@ -37,16 +37,23 @@
 
   <div class="showreel"><video id="showreel" muted loop playsinline preload="auto" aria-label="Marqverse showreel"></video></div>
 
-  <div class="brands wrap"><p>Brands we work with</p><ul id="logos"></ul></div>
-
-  <section id="work" class="work">
-    <div class="stage">
-      <div class="head wrap"><h2>Selected <span class="nb">work<i class="dot" data-nav="#work"></i></span></h2><div id="now" aria-live="polite"></div></div>
-      <div class="screen"><canvas id="liquid" role="img" aria-label="Project images"></canvas></div>
+  <section id="about" class="block wrap split">
+    <h2>About <span class="nb">us<i class="dot" data-nav="#about"></i></span></h2>
+    <div>
+      <p class="lead">One team for your reels, posts, ads and website.</p>
+      <ul class="steps">
+        <li><h3>Manya Patel</h3><p>Founder and Creative Head</p></li>
+        <li><h3>Shlok Bhavsar</h3><p>Web Designer</p></li>
+      </ul>
     </div>
   </section>
 
-  <section id="reels" class="block wrap">
+  <section id="services" class="block wrap split">
+    <h2>What <span class="nb">we do<i class="dot" data-nav="#services"></i></span></h2>
+    <ul id="service-list"></ul>
+  </section>
+
+  <section id="work" class="block wrap">
     <div class="head"><h2><span class="nb">Reels<i class="dot" data-nav="#work"></i></span></h2><p>Tap one to watch it.</p></div>
     <div id="reel-grid"></div>
   </section>
@@ -63,25 +70,11 @@
     <div class="devices"><div class="pan desktop"><img id="site-d" alt="" loading="lazy"></div><div class="pan phone"><img id="site-m" alt="" loading="lazy"></div></div>
   </section>
 
-  <section id="services" class="block wrap split">
-    <h2>What <span class="nb">we do<i class="dot" data-nav="#services"></i></span></h2>
-    <ul id="service-list"></ul>
-  </section>
-
   <section id="results" class="block wrap">
-    <div class="head"><h2><span class="nb">Results<i class="dot" data-nav="#results"></i></span></h2><p class="sample" hidden>Sample figures for now. Real client numbers will replace them.</p></div>
+    <div class="head"><h2>Clients and <span class="nb">results<i class="dot" data-nav="#results"></i></span></h2><p class="sample" hidden>Sample logos for now. Real client logos will replace them.</p></div>
+    <ul id="logos"></ul>
+    <p class="lead">Overall, across all our clients.</p>
     <ul id="result-list"></ul>
-  </section>
-
-  <section id="about" class="block wrap split">
-    <h2>About <span class="nb">us<i class="dot" data-nav="#about"></i></span></h2>
-    <div>
-      <p class="lead">One team for your reels, posts, ads and website.</p>
-      <ul class="steps">
-        <li><h3>Manya Patel</h3><p>Founder and Creative Head</p></li>
-        <li><h3>Shlok Bhavsar</h3><p>Web Designer</p></li>
-      </ul>
-    </div>
   </section>
 
   <section id="contact" class="contact wrap">

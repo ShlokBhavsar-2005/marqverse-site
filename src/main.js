@@ -28,9 +28,7 @@ $('.sample').hidden = !C.preview;
 $('#showreel').poster = C.showreel.poster;
 $('#showreel').src = C.showreel.video;
 
-$('#logos').append(...C.projects.map(p => el(`<li><img src="${p.logo}" alt="${p.name}"></li>`)));
-$('#now').append(...C.projects.map(p => el(`<div><strong>${p.name}</strong><span>${p.work}</span></div>`)));
-if (calm) $('.work .screen').append(...C.projects.map(p => el(`<img src="${p.image}" alt="${p.name}: ${p.work}" loading="lazy">`)));
+$('#logos').append(...C.clients.map(c => el(`<li><img src="${c.logo}" alt="${c.name}"></li>`)));
 $('#reel-grid').append(...C.reels.map(r => {
   const b = el(`<button class="reel" type="button" aria-label="Play the ${r.brand} reel"><video src="${r.video}" poster="${r.poster}" muted loop playsinline preload="none"></video><span>${r.brand}</span></button>`);
   b.onclick = () => view(`<video src="${r.video}" controls autoplay loop playsinline></video>`);
@@ -53,15 +51,7 @@ $('#site-d').alt = `${C.site.name} website on desktop`;
 $('#site-m').src = C.site.mobile;
 $('#site-m').alt = `${C.site.name} website on a phone`;
 $('#service-list').append(...C.services.map(([a, b]) => el(`<li><h3>${a}</h3><p>${b}</p></li>`)));
-$('#result-list').append(...C.results.map(r => {
-  const li = el(`<li><p class="num">${r.value.toFixed(r.decimals)}${r.suffix}</p><p>${r.label}</p><p>${r.brand}</p></li>`);
-  if (r.proof) {
-    const b = el(`<button class="proof" type="button"><img src="${r.proof}" alt="" loading="lazy">See the proof</button>`);
-    b.onclick = () => view(`<img src="${r.proof}" alt="Screenshot: ${r.label}, ${r.brand}">`);
-    li.append(b);
-  }
-  return li;
-}));
+$('#result-list').append(...C.results.map(([value, label]) => el(`<li><p class="num">${value}</p><p>${label}</p></li>`)));
 
 /* ---------- viewer ---------- */
 const dialog = $('#viewer');
