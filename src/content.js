@@ -58,8 +58,9 @@ export const site = {
 };
 
 // Real overall figures for all clients together, given by the agency on 25 December 2026
+// The number counts up from zero; before and after are the text around it
 export const results = [
-  ['₹61 lakh+', 'Sales generated'],
-  ['₹86,000', 'Total marketing budget'],
-  ['6 months', 'Time taken, till now'],
+  { before: '₹', number: 61, after: ' lakh+', label: 'Sales generated' },
+  { before: '₹', number: 86000, after: '', label: 'Total marketing budget' },
+  { before: '', number: 6, after: ' months', label: 'Time taken, till now' },
 ];

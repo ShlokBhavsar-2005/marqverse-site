@@ -51,7 +51,8 @@ $('#site-d').alt = `${C.site.name} website on desktop`;
 $('#site-m').src = C.site.mobile;
 $('#site-m').alt = `${C.site.name} website on a phone`;
 $('#service-list').append(...C.services.map(([a, b]) => el(`<li><h3>${a}</h3><p>${b}</p></li>`)));
-$('#result-list').append(...C.results.map(([value, label]) => el(`<li><p class="label">${label}</p><p class="num">${value}</p></li>`)));
+const figure = (r, n) => r.before + n.toLocaleString('en-IN') + r.after;
+$('#result-list').append(...C.results.map(r => el(`<li><p class="label">${r.label}</p><p class="num" role="img" aria-label="${figure(r, r.number)}">${figure(r, r.number)}</p></li>`)));
 
 /* ---------- viewer ---------- */
 const dialog = $('#viewer');
@@ -94,6 +95,19 @@ if (calm) {
   }), { rootMargin: '250% 0px' });
   $$('.reel video').forEach(v => near.observe(v));
   root.style.setProperty('--spring', spring(0.5));
+  // Results count up from zero the first time the panel is properly in view
+  const nums = $$('#result-list .num'), count = t => nums.forEach((n, i) => { n.textContent = figure(C.results[i], Math.round(C.results[i].number * t)); });
+  count(0);
+  new IntersectionObserver((es, o) => {
+    if (!es.some(e => e.isIntersecting)) return;
+    o.disconnect();
+    const start = performance.now() + 250;
+    requestAnimationFrame(function tick(now) {
+      const t = Math.min(1, Math.max(0, (now - start) / 2000));
+      count(1 - (1 - t) ** 3);
+      if (t < 1) requestAnimationFrame(tick);
+    });
+  }, { threshold: 0.35 }).observe($('#result-list'));
   const watch = reveal(), release = motion();
   if (location.hash || scrollY > 10) {
     root.classList.remove('loading');

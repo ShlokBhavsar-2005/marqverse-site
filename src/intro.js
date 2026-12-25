@@ -85,7 +85,8 @@ export async function intro(release, reveal) {
   big.remove();
   box.style.zIndex = 29; // under the menu from here on
 
-  // 3. the tagline, one word at a time
+  // 3. the tagline, one word at a time; everything from here on runs 1.3x faster
+  rate = Math.max(rate, 1.3);
   const say = tagline(box), said = $$('.sw', say), piece = $('.piece', say), slot = $('.slot', say);
   const hop = (el, delay) => {
     play(el, { transform: ['translateY(.75em) rotate(5deg) scale(.7)', 'none'] }, 900, delay, HOP);
