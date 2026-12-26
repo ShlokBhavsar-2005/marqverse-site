@@ -14,13 +14,17 @@ export function motion() {
   const swing = cards.map((_, i) => ({ a: 0, v: 0, w: 7.2 + (i % 3) * 0.7, rest: [-1.1, 0.8, -0.5, 1.2, -0.8][i % 5] }));
   function layPosts() {
     const mobile = W <= 800, room = track.clientHeight, dip = Math.min(room * 0.1, 64);
-    const ph = Math.min(room - dip - 110, mobile ? W * 1.02 : 620), pw = ph * 0.8;
-    track.style.setProperty('--ph', `${ph}px`);
-    const gap = pw * (mobile ? 1.16 : 1.28), lead = mobile ? W / 2 : W * 0.2 + pw / 2, total = lead * 2 + gap * (cards.length - 1);
+    const ph = Math.min(room - dip - 110, mobile ? W * 1.02 : 620);
+    // every post keeps its own shape; wide ones get shorter on a phone so they still fit
+    const size = cards.map(c => { const k = +c.dataset.ratio, h = mobile ? Math.min(ph, (W * 0.84) / k) : ph; return [h * k, h]; });
+    const gap = ph * (mobile ? 0.13 : 0.22), start = mobile ? (W - size[0][0]) / 2 : W * 0.2;
+    let x = start;
+    const mids = size.map(([w]) => { const m = x + w / 2; x += w + gap; return m; });
+    const total = x - gap + (mobile ? (W - size.at(-1)[0]) / 2 : start);
     hang.travel = Math.max(0, total - W);
     // a cord loaded at the pegs hangs as one shallow arc with a slight bend at each peg
     const arc = x => 26 + dip * 4 * (x / total) * (1 - x / total);
-    hang.pts = cards.map((_, i) => [lead + i * gap, arc(lead + i * gap)]);
+    hang.pts = mids.map(m => [m, arc(m)]);
     const all = [[-60, 18], ...hang.pts, [total + 60, 18]];
     let d = `M${all[0]}`;
     for (let i = 1; i < all.length; i++) {
@@ -30,7 +34,7 @@ export function motion() {
     cord.setAttribute('width', total);
     cord.setAttribute('height', room);
     $$('path', cord).forEach(p => p.setAttribute('d', d));
-    cards.forEach((c, i) => { c.style.left = `${hang.pts[i][0] - pw / 2}px`; c.style.top = `${hang.pts[i][1] + 24}px`; });
+    cards.forEach((c, i) => { c.style.height = `${size[i][1]}px`; c.style.left = `${hang.pts[i][0] - size[i][0] / 2}px`; c.style.top = `${hang.pts[i][1] + 24}px`; });
     hang.x = NaN;
   }
   function stepPosts(dt) {

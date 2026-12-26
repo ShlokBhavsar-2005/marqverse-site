@@ -1,10 +1,6 @@
 // ---------------------------------------------------------------
-// Swap the dummy content here. Files live in /public/media.
-// Keep the same file names and you only need to replace the files.
+// All the text, prices, reviews and media lists. Files live in /public/media.
 // ---------------------------------------------------------------
-
-// Set to false once every dummy has been replaced (hides the sample note).
-export const preview = true;
 
 export const contact = {
   email: 'marqverse@gmail.com',
@@ -26,36 +22,50 @@ export const services = [
   ['Business consultation', 'Ideas, planning, scaling'],
 ];
 
-// Client logos: SVG, or PNG with a transparent background (needed for dark mode, which shows them in white)
+// Logos sit on white tiles in both themes. dark: the logo has its own black background
 export const clients = [
-  { name: 'Saffron House', logo: 'media/brands/brand-1.svg' },
-  { name: 'Ovela Skin', logo: 'media/brands/brand-2.svg' },
-  { name: 'Forge Gym', logo: 'media/brands/brand-3.svg' },
-  { name: 'Terrace Homes', logo: 'media/brands/brand-4.svg' },
+  { name: 'Angel Travels', logo: 'angel-travels' },
+  { name: 'Delta Trips', logo: 'delta-trips' },
+  { name: 'Adinath Travels', logo: 'adinath-travels' },
+  { name: 'Bal Gopal Collection', logo: 'bal-gopal' },
+  { name: 'Ujwal Glass', logo: 'ujwal-glass' },
+  { name: 'MeraCraft', logo: 'meracraft' },
+  { name: 'Krisha Hospital', logo: 'krisha-hospital' },
+  { name: 'Fitfinity', logo: 'fitfinity', dark: true },
 ];
 
-// Vertical 9:16
-export const reels = [1, 2, 3, 4].map((n, i) => ({
-  video: `media/reels/reel-${n}.mp4`,
-  poster: `media/reels/reel-${n}.jpg`,
-  brand: clients[i].name,
-}));
+// Vertical 9:16. file.mp4 is the full reel with sound, file-loop.mp4 a short silent preview, file.jpg the still
+export const reels = [
+  ['angel-travels', 'Angel Travels'],
+  ['bal-gopal', 'Bal Gopal Collection'],
+  ['ujwal-glass', 'Ujwal Glass'],
+  ['choco-berry-bowls', 'Choco Berry Bowls'],
+  ['krisha-hospital', 'Krisha Hospital'],
+];
 
-// Portrait 4:5
+// file, brand, width divided by height
 export const posts = [
-  ['post-1.jpg', 'Saffron House'],
-  ['post-2.jpg', 'Ovela Skin'],
-  ['post-3.jpg', 'Forge Gym'],
-  ['post-4.jpg', 'Terrace Homes'],
-  ['post-5.jpg', 'Saffron House'],
-].map(([f, brand]) => ({ image: `media/posts/${f}`, brand }));
+  ['angel-rajasthan', 'Angel Travels', 2 / 3],
+  ['delta-kedarnath', 'Delta Trips', 0.8],
+  ['meracraft-mandala', 'MeraCraft', 0.75],
+  ['adinath-mercedes', 'Adinath Travels', 1],
+  ['bal-gopal-about', 'Bal Gopal Collection', 0.75],
+  ['ujwal-mandir', 'Ujwal Glass', 0.75],
+  ['marqverse-plus-four', 'Marqverse', 0.8],
+];
 
-// Tall full-page screenshots; they scroll inside the laptop and phone shapes.
-export const site = {
-  desktop: 'media/site/site-desktop.jpg',
-  mobile: 'media/site/site-mobile.jpg',
-  name: 'Terrace Homes',
-};
+export const sites = [
+  { file: 'delta-trips', name: 'Delta Trips', text: 'A travel site with a map of India to explore, and trips that play out day by day.', link: 'https://delta-trips.cbhavsar36.workers.dev/' },
+  { file: 'shreeji-studio', name: 'Shreeji Studio', text: 'A photographer’s portfolio, shown here on a phone.', link: 'https://chiragbhavsar.photography/', phone: true },
+];
+
+// Word for word as the clients gave them
+export const reviews = [
+  { name: 'Angel Travels', logo: 'angel-travels', note: 'Working together for 8+ months', text: 'We have been working with MARQVERSE for the past 8 months, and the experience has been excellent. Their consistent efforts, creative content, and marketing strategies have helped strengthen our brand’s online presence. Impressed with their work, we have now partnered with MARQVERSE for our second brand, DELTA TRIPS, as well.' },
+  { name: 'Bal Gopal Collection', logo: 'bal-gopal', note: 'Working together for 3+ months', text: 'Our journey with MARQVERSE over the last 3 months has been incredible. We have witnessed remarkable growth in both sales and social media presence. Today, approximately 50–60% of our customers discover us through Instagram Reels. Their content strategies have helped us reach a much wider audience, generate customer interest, and grow our business. Their packages are also among the most affordable in Ahmedabad.' },
+  { name: 'Adinath Travels', logo: 'adinath-travels', note: 'A strong start from day one', text: 'MARQVERSE has an amazing team and a highly supportive founder. What impressed us the most was the outcome from the very first reel itself. Their understanding of content, creativity, and marketing made a noticeable difference right from the beginning. Looking forward to achieving more milestones together.' },
+  { name: 'Fitfinity', logo: 'fitfinity', dark: true, note: 'YouTube thumbnails and video editing', text: 'MARQVERSE manages our YouTube thumbnails and video editing, and the quality of their work is truly unmatchable. Their attention to detail, creative approach, and consistency bring a professional touch to our content. We are extremely satisfied with the overall quality and service.' },
+];
 
 // Real overall figures for all clients together, given by the agency on 25 December 2026
 // The number counts up from zero; before and after are the text around it

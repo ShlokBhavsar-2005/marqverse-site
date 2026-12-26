@@ -1,0 +1,8 @@
+{
+  "name": "marqverse",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  // only media goes through worker.js; everything else is served straight from dist
+  "assets": { "directory": "./dist", "binding": "ASSETS", "run_worker_first": ["/media/*"] }
+}
