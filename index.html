@@ -37,22 +37,21 @@
     </div>
   </section>
 
-  <div class="showreel"><div class="brand"><video id="showreel" muted loop playsinline preload="metadata" aria-label="Marqverse brand video"></video>
-    <button id="sound" type="button" aria-label="Turn sound on"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.500 9.500z"/><path class="on" d="M15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a7.800 7.800 0 0 1 0 11"/><path class="off" d="M16 9.500l5 5M21 9.500l-5 5"/></svg></button></div></div>
-
-  <section id="about" class="block wrap split">
-    <h2>About <span class="nb">us<i class="dot" data-nav="#about"></i></span></h2>
-    <div>
+  <section id="about" class="wrap">
+    <div class="about-text">
+      <h2>About <span class="nb">us<i class="dot" data-nav="#about"></i></span></h2>
       <p class="lead">One team for your reels, posts, ads and website.</p>
       <ul class="steps">
         <li><h3>Manya Patel</h3><p>Founder and Creative Head</p></li>
         <li><h3>Shlok Bhavsar</h3><p>Web Designer</p></li>
       </ul>
     </div>
+    <div class="brand"><video id="showreel" muted loop playsinline preload="metadata" aria-label="Marqverse brand video"></video>
+    <button id="sound" type="button" aria-label="Turn sound on"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.500 9.500z"/><path class="on" d="M15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a7.800 7.800 0 0 1 0 11"/><path class="off" d="M16 9.500l5 5M21 9.500l-5 5"/></svg></button></div>
   </section>
 
-  <section id="services" class="block wrap split">
-    <h2>What <span class="nb">we do<i class="dot" data-nav="#services"></i></span></h2>
+  <section id="services" class="block wrap">
+    <div class="head"><h2>What <span class="nb">we do<i class="dot" data-nav="#services"></i></span></h2></div>
     <ul id="service-list"></ul>
   </section>
 
@@ -81,9 +80,14 @@
   </section>
 
   <section id="reviews" class="block wrap" aria-label="Client reviews">
-    <div class="head"><h2>What our clients <span class="nb">say<i class="dot" data-nav="#results"></i></span></h2><button id="hold" type="button" aria-label="Pause the reviews"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="pause" d="M8 5v14M16 5v14"/><path class="go" d="M8 5l11 7-11 7z"/></svg></button></div>
+    <div class="head"><h2>What our clients <span class="nb">say<i class="dot" data-nav="#results"></i></span></h2></div>
     <div id="quotes"></div>
-    <div id="turns"></div>
+    <div class="controls">
+      <button id="prev" type="button" aria-label="Previous review"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <div id="turns"></div>
+      <button id="next" type="button" aria-label="Next review"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+      <button id="hold" type="button" aria-label="Pause the reviews"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="pause" d="M9 6v12M15 6v12"/><path class="go" d="M8 5l11 7-11 7z"/></svg></button>
+    </div>
   </section>
 
   <section id="pricing" class="block wrap split">

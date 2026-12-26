@@ -70,7 +70,7 @@ const tile = c => `<img src="media/clients/${c.logo}.webp" alt="${c.name}" loadi
 $('#logos').append(...C.clients.map(c => el(`<li${c.dark ? ' class="black"' : ''}>${tile(c)}</li>`)));
 $('#reel-grid').append(...C.reels.map(([file, brand]) => {
   const src = `media/reels/${file}`;
-  const b = el(`<button class="reel" type="button" aria-label="Play the ${brand} reel"><video src="${src}-loop.mp4" poster="${src}.jpg" muted loop playsinline preload="none"></video><span>${brand}</span></button>`);
+  const b = el(`<button class="reel" type="button" aria-label="Play the ${brand} reel"><video src="${src}-loop.mp4?v=2" poster="${src}.jpg?v=2" muted loop playsinline preload="none"></video><span>${brand}</span></button>`);
   b.onclick = () => view(`<video src="${src}.mp4" poster="${src}.jpg" controls autoplay loop playsinline></video>`);
   return b;
 }));
@@ -94,36 +94,56 @@ $('#service-list').append(...C.services.map(([a, b]) => el(`<li><h3>${a}</h3><p>
 const figure = (r, n) => r.before + n.toLocaleString('en-IN') + r.after;
 $('#result-list').append(...C.results.map(r => el(`<li><p class="label">${r.label}</p><p class="num" role="img" aria-label="${figure(r, r.number)}">${figure(r, r.number)}</p></li>`)));
 
-/* ---------- reviews: one at a time, moving on by themselves ---------- */
+/* ---------- reviews: cards in a loop, moving on by themselves; swipe, arrows or bars to move by hand ---------- */
 {
-  const slides = C.reviews.map(r => el(`<figure class="quote"><figcaption><span class="chip${r.dark ? ' black' : ''}">${tile(r)}</span><b>${r.name}</b><span>${r.note}</span></figcaption><blockquote>“${r.text}”</blockquote></figure>`));
-  const turns = C.reviews.map(r => el(`<button type="button" aria-label="Review from ${r.name}"><i></i><span>${r.name}</span></button>`));
-  $('#quotes').append(...slides);
+  const n = C.reviews.length, box = $('#quotes'), hold = $('#hold');
+  const slides = C.reviews.map(r => {
+    // shorter reviews are set a little larger, so every card looks equally full
+    const size = Math.min(1.3, Math.sqrt(475 / r.text.length)).toFixed(3);
+    return el(`<figure class="quote" style="--size:${size}"><svg class="mark" viewBox="0 0 40 30" aria-hidden="true"><path d="M0 30V17C0 7 5 1 15 0l1.500 4.500C10.500 6 8 9 8 13h8v17zM23 30V17C23 7 28 1 38 0l1.500 4.500C33.500 6 31 9 31 13h8v17z"/></svg><blockquote>${r.text}</blockquote><figcaption><span class="chip${r.dark ? ' black' : ''}">${tile(r)}</span><span><b>${r.name}</b><span>${r.note}</span></span></figcaption></figure>`);
+  });
+  const turns = C.reviews.map(r => el(`<button type="button" aria-label="Review from ${r.name}"><i></i></button>`));
+  box.append(...slides);
   $('#turns').append(...turns);
-  const hold = $('#hold'), section = $('#reviews');
-  let now = -1, line, held = calm, over = false, inView = false;
+  let now = 0, line, held = calm, over = false, inView = false;
   const run = () => { if (line) (held || over || !inView ? line.pause() : line.play()); };
-  const show = n => {
-    now = (n + slides.length) % slides.length;
-    slides.forEach((s, i) => { s.classList.toggle('gone', s.classList.contains('on') && i !== now); s.classList.toggle('on', i === now); s.inert = i !== now; });
+  const show = to => {
+    now = (to + n) % n;
+    slides.forEach((s, i) => {
+      const at = ((i - now + n + 1) % n) - 1; // -1 left, 0 middle, 1 right, 2 waiting out of sight
+      s.classList.toggle('jump', Math.abs(at - (+s.dataset.at || 0)) > 1); // the one going round to the other end does it unseen
+      s.dataset.at = at;
+      s.style.setProperty('--at', at);
+      s.inert = at !== 0;
+    });
     turns.forEach((t, i) => t.setAttribute('aria-current', i === now));
     line?.cancel();
-    // longer reviews stay longer
     line = $('i', turns[now]).animate({ transform: ['scaleX(0)', 'scaleX(1)'] }, { duration: 3500 + C.reviews[now].text.split(' ').length * 130, fill: 'forwards' });
     line.onfinish = () => show(now + 1);
     run();
   };
   turns.forEach((t, i) => { t.onclick = () => show(i); });
+  $('#prev').onclick = () => show(now - 1);
+  $('#next').onclick = () => show(now + 1);
   hold.onclick = () => {
     held = !held;
     hold.classList.toggle('held', held);
     hold.setAttribute('aria-label', held ? 'Play the reviews' : 'Pause the reviews');
     run();
   };
-  $('#quotes').onpointerenter = e => { if (e.pointerType === 'mouse') { over = true; run(); } };
-  $('#quotes').onpointerleave = () => { over = false; run(); };
+  let from = null;
+  box.onpointerdown = e => { from = e.clientX; };
+  addEventListener('pointerup', e => {
+    if (from === null) return;
+    const moved = e.clientX - from;
+    from = null;
+    if (Math.abs(moved) > 40) show(now + (moved < 0 ? 1 : -1));
+  });
+  addEventListener('pointercancel', () => { from = null; });
+  box.onpointerenter = e => { if (e.pointerType === 'mouse') { over = true; run(); } };
+  box.onpointerleave = () => { over = false; run(); };
   hold.hidden = calm;
-  new IntersectionObserver(([e]) => { inView = e.isIntersecting; run(); }, { threshold: 0.3 }).observe(section);
+  new IntersectionObserver(([e]) => { inView = e.isIntersecting; run(); }, { threshold: 0.5 }).observe(box);
   show(0);
 }
 
@@ -143,16 +163,22 @@ if (calm) {
   root.classList.remove('loading');
   $$('#showreel, .site video').forEach(v => { v.controls = true; });
 } else {
-  const seen = new Set();
-  const play = v => { if (seen.has(v)) v.play().catch(() => {}); };
-  const io = new IntersectionObserver(es => es.forEach(({ target: v, isIntersecting }) => {
-    if (isIntersecting) seen.add(v);
-    else { seen.delete(v); v.pause(); }
-    if (v.readyState > 2) play(v);
-  }));
-  $$('main .reel video, main .site video').forEach(v => io.observe(v));
-  // the brand video waits until a good part of it is on screen, so people see it from its beginning
-  new IntersectionObserver(([e]) => { if (e.isIntersecting) e.target.play().catch(() => {}); else e.target.pause(); }, { threshold: 0.35 }).observe($('#showreel'));
+  const wanted = new Set();
+  const play = v => { if (wanted.has(v)) v.play().catch(() => {}); };
+  const steps = Array.from({ length: 21 }, (_, i) => i / 20);
+  // The brand and website videos wait until they are nearly fully on screen, pause when mostly gone and carry on from there
+  const big = new IntersectionObserver(es => es.forEach(({ target: v, intersectionRect: r, boundingClientRect: b }) => {
+    const part = r.height / Math.min(b.height, innerHeight - $('.nav').offsetHeight);
+    if (part >= 0.85) { wanted.add(v); play(v); }
+    else if (part < 0.5) { wanted.delete(v); v.pause(); }
+  }), { threshold: steps });
+  $$('#showreel, .site video').forEach(v => big.observe(v));
+  // Reels play as soon as a fair part shows, and go back to their first frame once out of sight
+  const small = new IntersectionObserver(es => es.forEach(({ target: v, intersectionRatio: part }) => {
+    if (part >= 0.3) { wanted.add(v); play(v); }
+    else if (part === 0) { wanted.delete(v); v.pause(); if (v.currentTime) v.currentTime = 0; }
+  }), { threshold: [0, 0.3] });
+  $$('.reel video').forEach(v => small.observe(v));
   // Setting up a video can stall the page for a moment, so reels load one at a time and only while scrolling is still
   let moved = 0;
   addEventListener('scroll', () => { moved = performance.now(); }, { passive: true });

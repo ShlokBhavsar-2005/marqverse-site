@@ -29,7 +29,7 @@ export function reveal() {
     items.push(e);
   }
   // logos and the results panel come in whole
-  for (const e of $$('#logos li, #result-list')) {
+  for (const e of $$('#logos li, #result-list, .brand')) {
     e.classList.add('w', 'pop');
     items.push(e);
   }

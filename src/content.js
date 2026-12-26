@@ -15,6 +15,7 @@ export const services = [
   ['Content creation', 'Posts, reels, stories'],
   ['Paid advertising', 'Meta Ads, Google Ads'],
   ['Branding and visual identity', 'Logo, design, templates'],
+  ['Designing and printing', 'Cards, brochures, banners'],
   ['Website design', 'Design, build, launch'],
   ['Influencer marketing', 'Collabs, outreach, campaigns'],
   ['Content writing', 'Blogs, captions, copy'],
@@ -55,7 +56,7 @@ export const posts = [
 
 export const sites = [
   { file: 'delta-trips', name: 'Delta Trips', text: 'A travel site with a map of India to explore, and trips that play out day by day.', link: 'https://delta-trips.cbhavsar36.workers.dev/' },
-  { file: 'shreeji-studio', name: 'Shreeji Studio', text: 'A photographer’s portfolio, shown here on a phone.', link: 'https://chiragbhavsar.photography/', phone: true },
+  { file: 'shreeji-studio-phone', name: 'Shreeji Studio', text: 'A photographer’s portfolio, shown here on a phone.', link: 'https://chiragbhavsar.photography/', phone: true },
 ];
 
 // Word for word as the clients gave them
