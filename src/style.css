@@ -115,7 +115,7 @@ h1 { font-size: clamp(46px, 8.5vw, 150px); letter-spacing: -.055em; line-height:
 /* Websites: one in a browser window, one on a phone, both as tall as each other */
 #site-list { display: grid; grid-template-columns: 3.55fr 1fr; grid-template-rows: auto auto; gap: 0 clamp(20px, 2.6vw, 44px); }
 .site { display: grid; grid-row: span 2; grid-template-rows: subgrid; }
-.frame { position: relative; display: block; overflow: hidden; border-radius: 18px; background: #fff; box-shadow: 0 0 0 1px var(--edge), 0 30px 60px -30px #0c0d1440; }
+.frame { position: relative; display: block; overflow: hidden; border-radius: 18px; background: #fff; box-shadow: 0 0 0 1px #1a6eee40, 0 8px 28px #1a6eee38, 0 24px 80px #2d5bff57; }
 .frame video { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
 .on-phone .frame { border: 7px solid #0c0d14; border-radius: clamp(26px, 2.8vw, 42px); background: #000; } .on-phone video { position: absolute; inset: 0; height: 100%; aspect-ratio: auto; }
 .about-site { padding-top: 22px; } .about-site h3 { font-size: clamp(22px, 2vw, 32px); letter-spacing: -.03em; } .about-site p { margin: 8px 0 14px; max-width: 46ch; color: var(--soft); text-wrap: pretty; }
