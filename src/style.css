@@ -104,7 +104,7 @@ h1 { font-size: clamp(46px, 8.5vw, 150px); letter-spacing: -.055em; line-height:
 .reel span { position: absolute; left: 18px; bottom: 16px; color: #fff; font-weight: 500; } .reel::after { content: ''; position: absolute; inset: 70% 0 0; background: linear-gradient(0deg, #0c0d1499, transparent); } .reel span { z-index: 1; }
 
 /* Posts on the line */
-.posts { margin-top: calc(var(--gap) - 24px); height: 400vh; }
+.posts { margin-top: calc(var(--gap) - 24px); }
 .posts .head { padding-top: 24px; margin-bottom: 0; width: 100%; }
 #track { position: relative; flex: 1; will-change: transform; }
 #track > svg { position: absolute; left: 0; top: 0; overflow: visible; } #track > svg path + path { stroke: var(--cord); }

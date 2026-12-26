@@ -10,7 +10,8 @@ export function motion() {
 
   /* ---------- posts on the line ---------- */
   const posts = $('#posts'), track = $('#track'), cards = $$('.post');
-  const cord = $('svg', track), hang = { x: 0, travel: 0, pts: [] };
+  const cord = $('svg', track), hang = { x: 0, travel: 0, pts: [], hold: 0, pin: 1 };
+  const stage = $('.stage');
   const swing = cards.map((_, i) => ({ a: 0, v: 0, w: 7.2 + (i % 3) * 0.7, rest: [-1.1, 0.8, -0.5, 1.2, -0.8][i % 5] }));
   function layPosts() {
     const mobile = W <= 800, room = track.clientHeight, dip = Math.min(room * 0.1, 64);
@@ -22,6 +23,10 @@ export function motion() {
     const mids = size.map(([w]) => { const m = x + w / 2; x += w + gap; return m; });
     const total = x - gap + (mobile ? (W - size.at(-1)[0]) / 2 : start);
     hang.travel = Math.max(0, total - W);
+    // The scene stays pinned for the sideways trip plus a short rest at both ends (sizes in svh, so a phone's address bar can't change them)
+    hang.hold = (stage.offsetHeight + NAV) * 0.3;
+    hang.pin = hang.travel * (mobile ? 1 : 0.85) + hang.hold * 2;
+    posts.style.height = `${stage.offsetHeight + hang.pin}px`;
     // a cord loaded at the pegs hangs as one shallow arc with a slight bend at each peg
     const arc = x => 26 + dip * 4 * (x / total) * (1 - x / total);
     hang.pts = mids.map(m => [m, arc(m)]);
@@ -40,7 +45,7 @@ export function motion() {
   function stepPosts(dt) {
     const r = rect(posts);
     if (r.top > H || r.bottom < 0) return false;
-    const p = clamp((NAV - r.top) / (r.height - (H - NAV)), 0, 1), target = -p * hang.travel;
+    const p = clamp((NAV - r.top - hang.hold) / (hang.pin - hang.hold * 2), 0, 1), target = -p * hang.travel;
     if (Number.isNaN(hang.x)) hang.x = target;
     const before = hang.x;
     hang.x += (target - hang.x) * (1 - Math.exp(-dt * 14));
@@ -55,6 +60,45 @@ export function motion() {
       cards[i].style.transform = `rotate(${(s.rest + s.a).toFixed(3)}deg)`;
     });
     return busy;
+  }
+
+  /* ---------- leaving the posts: leftover scroll speed stops in the rest zone, the next scroll moves on ---------- */
+  {
+    const root = document.documentElement;
+    let armed = false, finger = false, wheelAt = -1e4, delta = 0, held = false, byWheel = false;
+    const inside = () => { // how far into the pinned part we are, and the two stopping points in the middle of each rest
+      const y = NAV - rect(posts).top;
+      return { y, a: hang.hold / 2, b: hang.pin - hang.hold / 2 };
+    };
+    const arm = () => { const { y, a, b } = inside(); armed = y > a + 2 && y < b - 2; };
+    const release = () => { held = false; root.classList.remove('locked'); };
+    const settle = since => {
+      if (!held) return;
+      const now = performance.now();
+      if (byWheel ? now - wheelAt > 120 || now - since > 900 : now - since > 260) release();
+      else setTimeout(settle, 30, since);
+    };
+    addEventListener('wheel', e => {
+      const now = performance.now(), size = Math.abs(e.deltaY);
+      if (now - wheelAt > 160) { byWheel = true; arm(); }
+      else if (held && size > 40 && size > delta * 1.8) release(); // a fresh push, not the old one fading out
+      wheelAt = now;
+      delta = size;
+    }, { passive: true });
+    addEventListener('touchstart', () => { finger = true; byWheel = false; arm(); }, { passive: true });
+    for (const t of ['touchend', 'touchcancel']) addEventListener(t, e => { finger = e.touches.length > 0; }, { passive: true });
+    addEventListener('click', () => { armed = false; }); // menu links glide past freely
+    addEventListener('keydown', () => { armed = false; });
+    addEventListener('scroll', () => {
+      if (!armed || finger || held) return;
+      const { y, a, b } = inside();
+      if (y >= a && y <= b) return;
+      armed = false;
+      held = true;
+      root.classList.add('locked');
+      scrollBy({ top: (y > b ? b : a) - y, behavior: 'instant' });
+      settle(performance.now());
+    }, { passive: true });
   }
 
   /* ---------- the dot: full stop of the current heading, or a marker in the menu ---------- */
