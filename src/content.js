@@ -8,7 +8,7 @@ export const contact = {
   instagram: 'https://www.instagram.com/marqverse_/',
 };
 
-export const showreel = { video: 'media/showreel/showreel.mp4', poster: 'media/showreel/showreel.jpg' };
+export const showreel = { video: 'media/showreel/marqverse.mp4', poster: 'media/showreel/marqverse.jpg' };
 
 export const services = [
   ['Social media management', 'Plan, create, engage'],
@@ -40,7 +40,6 @@ export const reels = [
   ['bal-gopal', 'Bal Gopal Collection'],
   ['ujwal-glass', 'Ujwal Glass'],
   ['choco-berry-bowls', 'Choco Berry Bowls'],
-  ['krisha-hospital', 'Krisha Hospital'],
 ];
 
 // file, brand, width divided by height

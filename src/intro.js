@@ -42,19 +42,13 @@ export async function intro(release, reveal) {
   box.innerHTML = logo({ tagline: true });
   document.body.append(box);
 
-  // Every step is a browser animation, so a tap, key or scroll can simply fast-forward all of them
   let rate = 1;
-  const live = new Set();
   const play = (el, frames, duration, delay = 0, easing = OUT, fill = 'both') => {
     const a = el.animate(frames, { duration, delay, easing, fill });
     a.playbackRate = rate;
-    live.add(a);
     return a;
   };
   const wait = ms => play(box, {}, ms).finished;
-  const hurry = () => { rate = 5; live.forEach(a => { a.playbackRate = rate; }); };
-  const keys = ['pointerdown', 'keydown', 'wheel', 'touchmove'];
-  keys.forEach(k => addEventListener(k, hurry, { passive: true }));
 
   home.style.visibility = 'hidden';
   [...words, ...links].forEach(e => { e.style.opacity = 0; });
@@ -86,7 +80,7 @@ export async function intro(release, reveal) {
   box.style.zIndex = 29; // under the menu from here on
 
   // 3. the tagline, one word at a time; everything from here on runs 1.3x faster
-  rate = Math.max(rate, 1.3);
+  rate = 1.3;
   const say = tagline(box), said = $$('.sw', say), piece = $('.piece', say), slot = $('.slot', say);
   const hop = (el, delay) => {
     play(el, { transform: ['translateY(.75em) rotate(5deg) scale(.7)', 'none'] }, 900, delay, HOP);
@@ -131,5 +125,4 @@ export async function intro(release, reveal) {
   words.forEach(w => { w.style.opacity = ''; });
   box.remove();
   root.classList.remove('locked');
-  keys.forEach(k => removeEventListener(k, hurry));
 }

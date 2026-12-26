@@ -9,7 +9,19 @@ import { reveal } from './reveal.js';
 const root = document.documentElement;
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 root.classList.toggle('calm', calm);
-if (!location.hash) history.scrollRestoration = 'manual';
+
+/* ---------- every visit starts from the top with the full opening ---------- */
+// Menu links scroll without writing the section into the address, so reopening never jumps back to it
+document.addEventListener('click', e => {
+  const link = e.target.closest('a[href^="#"]');
+  if (!link) return;
+  e.preventDefault();
+  const to = $(link.getAttribute('href'));
+  to.scrollIntoView({ behavior: calm ? 'auto' : 'smooth' });
+  if (link.classList.contains('skip')) { to.tabIndex = -1; to.focus({ preventScroll: true }); }
+});
+// Going back to the site can bring back the old page as it was; start it fresh instead
+addEventListener('pageshow', e => { if (e.persisted) location.reload(); });
 
 /* ---------- light and dark ---------- */
 const themeButton = $('#theme');
@@ -47,6 +59,12 @@ $('[data-phone]').textContent = `Call ${C.contact.phone}`;
 $('[data-insta]').href = C.contact.instagram;
 $('#showreel').poster = C.showreel.poster;
 $('#showreel').src = C.showreel.video;
+const sound = on => {
+  $('#showreel').muted = !on;
+  $('#sound').classList.toggle('playing', on);
+  $('#sound').setAttribute('aria-label', on ? 'Turn sound off' : 'Turn sound on');
+};
+$('#sound').onclick = () => sound($('#showreel').muted);
 
 const tile = c => `<img src="media/clients/${c.logo}.webp" alt="${c.name}" loading="lazy">`;
 $('#logos').append(...C.clients.map(c => el(`<li${c.dark ? ' class="black"' : ''}>${tile(c)}</li>`)));
@@ -69,7 +87,7 @@ $('#track').append(
   }),
 );
 $('#site-list').append(...C.sites.map(p => el(`<article class="site${p.phone ? ' on-phone' : ''}">
-  <a class="frame" href="${p.link}" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">${p.phone ? '' : `<span class="bar"><i></i><i></i><i></i></span>`}<video src="media/sites/${p.file}.mp4?v=2" poster="media/sites/${p.file}.jpg" muted loop playsinline preload="none"></video></a>
+  <a class="frame" href="${p.link}" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><video src="media/sites/${p.file}.mp4?v=2" poster="media/sites/${p.file}.jpg" muted loop playsinline preload="none"></video></a>
   <div class="about-site"><h3>${p.name}</h3><p>${p.text}</p><a class="visit" href="${p.link}" target="_blank" rel="noopener">Visit ${p.name}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9"/></svg></a></div>
 </article>`)));
 $('#service-list').append(...C.services.map(([a, b]) => el(`<li><h3>${a}</h3><p>${b}</p></li>`)));
@@ -112,6 +130,7 @@ $('#result-list').append(...C.results.map(r => el(`<li><p class="label">${r.labe
 /* ---------- viewer ---------- */
 const dialog = $('#viewer');
 function view(html) {
+  sound(false);
   $('.viewer-body').innerHTML = html;
   dialog.showModal();
 }
@@ -129,9 +148,11 @@ if (calm) {
   const io = new IntersectionObserver(es => es.forEach(({ target: v, isIntersecting }) => {
     if (isIntersecting) seen.add(v);
     else { seen.delete(v); v.pause(); }
-    if (v.id === 'showreel' || v.readyState > 2) play(v);
+    if (v.readyState > 2) play(v);
   }));
-  $$('main video').forEach(v => io.observe(v));
+  $$('main .reel video, main .site video').forEach(v => io.observe(v));
+  // the brand video waits until a good part of it is on screen, so people see it from its beginning
+  new IntersectionObserver(([e]) => { if (e.isIntersecting) e.target.play().catch(() => {}); else e.target.pause(); }, { threshold: 0.35 }).observe($('#showreel'));
   // Setting up a video can stall the page for a moment, so reels load one at a time and only while scrolling is still
   let moved = 0;
   addEventListener('scroll', () => { moved = performance.now(); }, { passive: true });
@@ -164,9 +185,6 @@ if (calm) {
     });
   }, { threshold: 0.35 }).observe($('#result-list'));
   const watch = reveal(), release = motion();
-  if (location.hash || scrollY > 10) {
-    root.classList.remove('loading');
-    release({ x: innerWidth / 2, y: -20, s: 10 });
-    watch();
-  } else document.fonts.ready.then(() => intro(release, watch));
+  scrollTo(0, 0);
+  document.fonts.ready.then(() => intro(release, watch));
 }

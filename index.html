@@ -9,7 +9,7 @@
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#ffffff">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<script>document.documentElement.classList.add('loading');try{if(localStorage.theme==='dark'){document.documentElement.classList.add('dark');document.querySelector('meta[name=theme-color]').content='#0a0b12'}}catch{}</script>
+<script>history.scrollRestoration='manual';if(location.hash)history.replaceState(null,'',location.pathname+location.search);document.documentElement.classList.add('loading');try{if(localStorage.theme==='dark'){document.documentElement.classList.add('dark');document.querySelector('meta[name=theme-color]').content='#0a0b12'}}catch{}</script>
 </head>
 <body>
 <a class="skip" href="#work">Skip to our work</a>
@@ -37,7 +37,8 @@
     </div>
   </section>
 
-  <div class="showreel"><video id="showreel" muted loop playsinline preload="auto" aria-label="Marqverse showreel"></video></div>
+  <div class="showreel"><div class="brand"><video id="showreel" muted loop playsinline preload="metadata" aria-label="Marqverse brand video"></video>
+    <button id="sound" type="button" aria-label="Turn sound on"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.500 9.500z"/><path class="on" d="M15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a7.800 7.800 0 0 1 0 11"/><path class="off" d="M16 9.500l5 5M21 9.500l-5 5"/></svg></button></div></div>
 
   <section id="about" class="block wrap split">
     <h2>About <span class="nb">us<i class="dot" data-nav="#about"></i></span></h2>
