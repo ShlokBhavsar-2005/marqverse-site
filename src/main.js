@@ -69,7 +69,7 @@ $('#track').append(
   }),
 );
 $('#site-list').append(...C.sites.map(p => el(`<article class="site${p.phone ? ' on-phone' : ''}">
-  <a class="frame" href="${p.link}" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">${p.phone ? '' : `<span class="bar"><i></i><i></i><i></i></span>`}<video src="media/sites/${p.file}.mp4" poster="media/sites/${p.file}.jpg" muted loop playsinline preload="none"></video></a>
+  <a class="frame" href="${p.link}" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">${p.phone ? '' : `<span class="bar"><i></i><i></i><i></i></span>`}<video src="media/sites/${p.file}.mp4?v=2" poster="media/sites/${p.file}.jpg" muted loop playsinline preload="none"></video></a>
   <div class="about-site"><h3>${p.name}</h3><p>${p.text}</p><a class="visit" href="${p.link}" target="_blank" rel="noopener">Visit ${p.name}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9"/></svg></a></div>
 </article>`)));
 $('#service-list').append(...C.services.map(([a, b]) => el(`<li><h3>${a}</h3><p>${b}</p></li>`)));
