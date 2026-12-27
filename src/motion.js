@@ -10,7 +10,7 @@ export function motion() {
 
   /* ---------- posts on the line ---------- */
   const posts = $('#posts'), track = $('#track'), cards = $$('.post');
-  const cord = $('svg', track), hang = { x: 0, travel: 0, pts: [], hold: 0, pin: 1 };
+  const cord = $('svg', track), hang = { x: 0, travel: 0, pts: [], hold: 0, pin: 1, drag: false };
   const stage = $('.stage');
   const swing = cards.map((_, i) => ({ a: 0, v: 0, w: 7.2 + (i % 3) * 0.7, rest: [-1.1, 0.8, -0.5, 1.2, -0.8][i % 5] }));
   function layPosts() {
@@ -48,7 +48,7 @@ export function motion() {
     const p = clamp((NAV - r.top - hang.hold) / (hang.pin - hang.hold * 2), 0, 1), target = -p * hang.travel;
     if (Number.isNaN(hang.x)) hang.x = target;
     const before = hang.x;
-    hang.x += (target - hang.x) * (1 - Math.exp(-dt * 14));
+    hang.x += (target - hang.x) * (1 - Math.exp(-dt * (hang.drag ? 40 : 14)));
     if (Math.abs(target - hang.x) < 0.1) hang.x = target;
     track.style.transform = `translate3d(${hang.x}px,0,0)`;
     const push = clamp((before - hang.x) / dt, -2600, 2600) * 0.0034; // moving left makes them trail right
@@ -99,6 +99,74 @@ export function motion() {
       scrollBy({ top: (y > b ? b : a) - y, behavior: 'instant' });
       settle(performance.now());
     }, { passive: true });
+  }
+
+  /* ---------- swiping the posts sideways: moves the page inside the pinned part, so swiping and scrolling always agree ---------- */
+  {
+    const here = () => NAV - rect(posts).top;
+    let goal = null, pos = 0, last = 0, grab = null, swiped = false;
+    const limit = y => clamp(y, hang.hold, hang.pin - hang.hold);
+    const ratio = () => (hang.pin - hang.hold * 2) / Math.max(1, hang.travel);
+    const glide = now => {
+      if (goal === null) return;
+      const dt = Math.min(0.05, (now - last) / 1000);
+      last = now;
+      pos += (goal - pos) * (1 - Math.exp(-dt * (hang.drag ? 40 : 7)));
+      const done = !hang.drag && Math.abs(goal - pos) < 0.6;
+      if (done) pos = goal;
+      scrollBy({ top: pos - here(), behavior: 'instant' });
+      if (done) goal = null;
+      else requestAnimationFrame(glide);
+    };
+    const head = y => { // go to a point in the pinned part
+      const idle = goal === null;
+      goal = limit(y);
+      if (idle) { pos = here(); last = performance.now(); requestAnimationFrame(glide); }
+    };
+    const stop = () => { goal = null; };
+    stage.addEventListener('pointerdown', e => {
+      if (!e.isPrimary || e.button) return;
+      stop();
+      swiped = false;
+      grab = { id: e.pointerId, x: e.clientX, y: e.clientY, trail: [[e.timeStamp, e.clientX]] };
+    });
+    stage.addEventListener('pointermove', e => {
+      if (!grab || e.pointerId !== grab.id) return;
+      const dx = e.clientX - grab.x, dy = e.clientY - grab.y;
+      if (!hang.drag) {
+        if (Math.abs(dx) < 8 || Math.abs(dx) < Math.abs(dy)) return;
+        hang.drag = swiped = true;
+        grab.x = e.clientX;
+        grab.from = limit(here());
+        stage.setPointerCapture(e.pointerId);
+        stage.classList.add('dragging');
+        return;
+      }
+      grab.trail.push([e.timeStamp, e.clientX]);
+      while (grab.trail.length > 2 && e.timeStamp - grab.trail[0][0] > 90) grab.trail.shift();
+      head(grab.from - dx * ratio());
+    });
+    const drop = e => {
+      if (!grab || e.pointerId !== grab.id) return;
+      if (hang.drag) {
+        const [t, x] = grab.trail[0], ms = e.timeStamp - t;
+        const speed = e.type === 'pointerup' && ms > 0 && ms < 200 ? (e.clientX - x) / ms : 0; // px per ms: a flick keeps rolling
+        hang.drag = false;
+        if (goal !== null) head(goal - clamp(speed, -3, 3) * 260 * ratio());
+        stage.classList.remove('dragging');
+      }
+      grab = null;
+    };
+    stage.addEventListener('pointerup', drop);
+    stage.addEventListener('pointercancel', drop);
+    stage.addEventListener('click', e => { if (swiped) { e.preventDefault(); e.stopPropagation(); swiped = false; } }, true); // a swipe doesn't open a post
+    stage.addEventListener('wheel', e => { // sideways on a trackpad, or Shift and the mouse wheel
+      if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) { stop(); return; }
+      e.preventDefault();
+      head((goal ?? here()) + e.deltaX * (e.deltaMode ? 32 : 1) * ratio());
+    }, { passive: false });
+    addEventListener('keydown', stop);
+    document.addEventListener('click', e => { if (e.target.closest('a')) stop(); }, true);
   }
 
   /* ---------- the dot: full stop of the current heading, or a marker in the menu ---------- */
