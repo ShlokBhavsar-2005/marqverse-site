@@ -57,8 +57,17 @@ $('[data-mail]').textContent = C.contact.email;
 $('[data-phone]').href = `tel:${C.contact.phone.replaceAll(' ', '')}`;
 $('[data-phone]').textContent = `Call ${C.contact.phone}`;
 $('[data-insta]').href = C.contact.instagram;
-$('#showreel').poster = C.showreel.poster;
-$('#showreel').src = C.showreel.video;
+// Photos and videos come from the GitHub copy of this site, which loads many times faster than workers.dev on some Indian networks.
+// If a file can't load from there, the site's own copy takes over.
+const fast = 'https://shlokbhavsar-2005.github.io/marqverse-site/';
+const from = /^localhost$|github\.io$/.test(location.hostname) ? '' : fast;
+document.addEventListener('error', ({ target: t }) => {
+  if (!t.matches?.('img, video') || !t.src.startsWith(fast)) return;
+  if (t.poster) t.poster = t.poster.replace(fast, '');
+  t.src = t.src.replace(fast, '');
+}, true);
+$('#showreel').poster = from + C.showreel.poster;
+$('#showreel').src = from + C.showreel.video;
 const sound = on => {
   $('#showreel').muted = !on;
   $('#sound').classList.toggle('playing', on);
@@ -66,10 +75,10 @@ const sound = on => {
 };
 $('#sound').onclick = () => sound($('#showreel').muted);
 
-const tile = c => `<img src="media/clients/${c.logo}.webp" alt="${c.name}" loading="lazy">`;
+const tile = c => `<img src="${from}media/clients/${c.logo}.webp" alt="${c.name}" loading="lazy">`;
 $('#logos').append(...C.clients.map(c => el(`<li${c.dark ? ' class="black"' : ''}>${tile(c)}</li>`)));
 $('#reel-grid').append(...C.reels.map(([file, brand]) => {
-  const src = `media/reels/${file}`;
+  const src = `${from}media/reels/${file}`;
   const b = el(`<button class="reel" type="button" aria-label="Play the ${brand} reel"><video src="${src}-loop.mp4?v=2" poster="${src}.jpg?v=2" muted loop playsinline preload="none"></video><span>${brand}</span></button>`);
   b.onclick = () => view(`<video src="${src}.mp4" poster="${src}.jpg" controls autoplay loop playsinline></video>`);
   return b;
@@ -80,14 +89,14 @@ $('#track').append(
   el(`<svg aria-hidden="true"><defs><linearGradient id="clip"><stop stop-color="#14151c"/><stop offset=".3" stop-color="#4b4e5c"/><stop offset=".5" stop-color="#23252f"/><stop offset="1" stop-color="#0c0d14"/></linearGradient></defs>
     <path fill="none" stroke="#0c0d14" stroke-opacity=".07" stroke-width="3" transform="translate(0 5)"/><path fill="none" stroke="#2a2c38" stroke-width="1.6"/></svg>`),
   ...C.posts.map(([file, brand, ratio]) => {
-    const src = `media/posts/${file}.webp`;
+    const src = `${from}media/posts/${file}.webp`;
     const b = el(`<button class="post" type="button" data-ratio="${ratio}" style="aspect-ratio:${ratio}" aria-label="Open the ${brand} post">${clip}<img src="${src}" alt="" draggable="false"></button>`);
     b.onclick = () => view(`<img src="${src}" alt="Instagram post for ${brand}">`);
     return b;
   }),
 );
 $('#site-list').append(...C.sites.map(p => el(`<article class="site${p.phone ? ' on-phone' : ''}">
-  <a class="frame" href="${p.link}" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><video src="media/sites/${p.file}.mp4?v=2" poster="media/sites/${p.file}.jpg" muted loop playsinline preload="none"></video></a>
+  <a class="frame" href="${p.link}" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><video src="${from}media/sites/${p.file}.mp4?v=2" poster="${from}media/sites/${p.file}.jpg" muted loop playsinline preload="none"></video></a>
   <div class="about-site"><h3>${p.name}</h3><p>${p.text}</p><a class="visit" href="${p.link}" target="_blank" rel="noopener">Visit ${p.name}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9"/></svg></a></div>
 </article>`)));
 $('#service-list').append(...C.services.map(([a, b]) => el(`<li><h3>${a}</h3><p>${b}</p></li>`)));
@@ -131,15 +140,15 @@ $('#result-list').append(...C.results.map(r => el(`<li><p class="label">${r.labe
     hold.setAttribute('aria-label', held ? 'Play the reviews' : 'Pause the reviews');
     run();
   };
-  let from = null;
-  box.onpointerdown = e => { from = e.clientX; };
+  let grab = null;
+  box.onpointerdown = e => { grab = e.clientX; };
   addEventListener('pointerup', e => {
-    if (from === null) return;
-    const moved = e.clientX - from;
-    from = null;
+    if (grab === null) return;
+    const moved = e.clientX - grab;
+    grab = null;
     if (Math.abs(moved) > 40) show(now + (moved < 0 ? 1 : -1));
   });
-  addEventListener('pointercancel', () => { from = null; });
+  addEventListener('pointercancel', () => { grab = null; });
   box.onpointerenter = e => { if (e.pointerType === 'mouse') { over = true; run(); } };
   box.onpointerleave = () => { over = false; run(); };
   hold.hidden = calm;
@@ -164,7 +173,17 @@ if (calm) {
   $$('#showreel, .site video').forEach(v => { v.controls = true; });
 } else {
   const wanted = new Set();
-  const play = v => { if (wanted.has(v)) v.play().catch(() => {}); };
+  // Start once enough has loaded to play without stopping; after 2.5 seconds start anyway
+  const waiting = new Set();
+  const start = v => { waiting.delete(v); if (wanted.has(v) && v.paused) v.play().catch(() => {}); };
+  const play = v => {
+    if (!wanted.has(v) || waiting.has(v)) return;
+    if (v.readyState >= 4) return start(v);
+    waiting.add(v);
+    v.preload = 'auto';
+    v.addEventListener('canplaythrough', () => start(v), { once: true });
+    setTimeout(() => { if (waiting.has(v)) start(v); }, 2500);
+  };
   const steps = Array.from({ length: 21 }, (_, i) => i / 20);
   // The brand and website videos wait until they are nearly fully on screen, pause when mostly gone and carry on from there
   const big = new IntersectionObserver(es => es.forEach(({ target: v, intersectionRect: r, boundingClientRect: b }) => {
