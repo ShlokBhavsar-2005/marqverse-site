@@ -55,7 +55,7 @@ export const posts = [
 ];
 
 export const sites = [
-  { file: 'delta-trips', name: 'Delta Trips', text: 'A travel site with a map of India to explore, and trips that play out day by day.', link: 'https://delta-trips.cbhavsar36.workers.dev/' },
+  { file: 'delta-trips-flow', name: 'Delta Trips', text: 'A travel site with a map of India to explore, and trips that play out day by day.', link: 'https://delta-trips.cbhavsar36.workers.dev/' },
   { file: 'shreeji-studio-phone', name: 'Shreeji Studio', text: 'A photographer’s portfolio, shown here on a phone.', link: 'https://chiragbhavsar.photography/', phone: true },
 ];
 
