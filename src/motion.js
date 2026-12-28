@@ -179,11 +179,12 @@ export function motion() {
 
   // tail and rings are drawn on a clear sheet over the page; they stay with the page while it scrolls
   const sheet = $('#wake'), ink = sheet.getContext('2d'), tail = [], rings = [];
-  let clean = true, clock = 0, scale = 1;
-  const TAIL = 0.2, RING = 0.95;
+  let clean = true, clock = 0, scale = 1, limit = 0;
+  const TAIL = 0.2, HOP = 0.34, RING = 0.95;
+  const life = p => 1 - (clock - p.born) / (p.head ? HOP : TAIL); // 1 when new, 0 when gone
   function hit(p, radius, big) { rings.push({ x: p.x, y: p.y + scrollY, r: radius, big, born: clock }); }
   function drawWake() {
-    while (tail.length && clock - tail[0].born > TAIL) tail.shift();
+    while (tail.length && life(tail[0]) <= 0) tail.shift();
     while (rings.length && clock - rings[0].born > RING) rings.shift();
     if (!clean) ink.clearRect(0, 0, W, H);
     clean = !tail.length && !rings.length;
@@ -208,15 +209,24 @@ export function motion() {
       ink.stroke();
     }
     ink.lineCap = 'butt';
-    // drawn from the dot backwards and cut at a fixed length, so fast scrolling can't stretch it
-    const longest = tail.length ? clamp(tail.at(-1).s * 4.5, 34, 64) : 0;
-    // and kept on the dot, also when the dot sits in the menu while the page moves
-    const sx = tail.length ? fly.at.x - tail.at(-1).x : 0, sy = tail.length ? fly.at.y - tail.at(-1).y : 0;
+    // Drawn from the dot backwards. Travelling between headings the tail is cut at a short fixed length. While it bounces on words
+    // it is longer, but those points are held against the heading, so scrolling moves tail and heading together and can't stretch it.
+    const tip = tail.at(-1), short = tip ? clamp(tip.s * 4.5, 34, 64) : 0;
+    const goalLen = tip?.head ? 220 : short;
+    limit = goalLen > limit ? goalLen : limit + (goalLen - limit) * 0.45;
+    const tops = new Map(), yOf = p => {
+      if (!p.head) return p.y - top;
+      if (!tops.has(p.head)) tops.set(p.head, rect(p.head).top);
+      return p.y + tops.get(p.head);
+    };
+    const sx = tip ? fly.at.x - tip.x : 0, sy = tip ? fly.at.y - yOf(tip) : 0;
     let run = 0;
-    for (let i = tail.length - 1; i > 0 && run < longest; i--) {
-      const b = tail[i], a = tail[i - 1], dx = a.x - b.x, dy = a.y - b.y, d = Math.hypot(dx, dy);
+    for (let i = tail.length - 1; i > 0; i--) {
+      const b = tail[i], a = tail[i - 1], by = yOf(b), dx = a.x - b.x, dy = yOf(a) - by, d = Math.hypot(dx, dy);
+      const longest = a.head && a.head === tip.head ? limit : Math.min(limit, short);
+      if (run >= longest) break;
       if (!d) continue;
-      const age = 1 - (clock - b.born) / TAIL, use = Math.min(d, longest - run), parts = Math.ceil(use / 6);
+      const age = life(b), use = Math.min(d, longest - run), parts = Math.ceil(use / 6);
       for (let n = 0; n < parts; n++) { // short pieces, so it thins out evenly
         const k = Math.min(age, 1 - (run + (use * n) / parts) / longest); // 1 at the dot, 0 at the tip
         if (k <= 0) break;
@@ -225,8 +235,8 @@ export function motion() {
         ink.strokeStyle = `hsl(${196 + k * 26} 92% ${dark ? 62 : 56}%)`;
         ink.lineWidth = Math.max(0.6, b.s * 0.62 * k);
         ink.beginPath();
-        ink.moveTo(b.x + dx * from + sx, b.y + dy * from + sy);
-        ink.lineTo(b.x + dx * to + sx, b.y + dy * to + sy);
+        ink.moveTo(b.x + dx * from + sx, by + dy * from + sy);
+        ink.lineTo(b.x + dx * to + sx, by + dy * to + sy);
         ink.stroke();
       }
       run += use;
@@ -259,15 +269,16 @@ export function motion() {
     const goal = place(fly.key).s, cuts = 4;
     fly.s += (goal - fly.s) * (1 - Math.exp(-dt * 7));
     let p, vx = 0, vy = 0, squash = 0;
+    const heading = fly.key.el?.closest('h1, h2'), headTop = heading ? rect(heading).top : 0;
     for (let c = 0; c < cuts && fly.n < fly.legs.length; c++) { // a few small steps per frame keep the tail a smooth curve
       const leg = fly.legs[fly.n], a = leg.from(), b = leg.to();
       fly.t = Math.min(1, fly.t + dt / cuts / leg.time);
-      const t = fly.t;
+      const t = fly.t, head = fly.n && heading ? heading : null; // set while bouncing on the words
       p = { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t - 4 * leg.high * t * (1 - t) };
       vx = (b.x - a.x) / leg.time;
       vy = (b.y - a.y - 4 * leg.high * (1 - 2 * t)) / leg.time;
       squash = fly.n && t < 0.22 ? 1 - t / 0.22 : 0;
-      tail.push({ x: p.x, y: p.y + scrollY, s: fly.s, born: clock - dt * (1 - (c + 1) / cuts) });
+      tail.push({ x: p.x, y: p.y + (head ? -headTop : scrollY), head, s: fly.s, born: clock - dt * (1 - (c + 1) / cuts) });
       if (t < 1) continue;
       hit({ x: b.x, y: b.y + (leg.word ? fly.s / 2 : 0) }, leg.ring, leg.big);
       if (leg.word) {
