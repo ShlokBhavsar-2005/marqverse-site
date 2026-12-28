@@ -30,12 +30,13 @@ h2 { font-size: clamp(40px, 4.6vw, 76px); }
 .loading body { opacity: 0; animation: show 0s 3s forwards; } @keyframes show { to { opacity: 1; } }
 
 /* The dot: one full stop that travels from heading to heading */
-.dot { display: inline-block; width: .17em; height: .17em; margin-left: .07em; border-radius: 50%; background: var(--brand); opacity: 0; }
+.dot { display: inline-block; width: .2em; height: .2em; margin-left: .07em; border-radius: 50%; background: var(--brand); opacity: 0; }
 .dot.here, .calm .dot { opacity: 1; }
 /* Headline: the dot grows a bar and becomes an exclamation mark; when the dot leaves, the bar drops back into it */
-.bang { position: relative; display: inline-block; width: .17em; height: .17em; margin-left: .09em; } .bang .dot { display: block; margin: 0; }
-.bang::before { content: ''; position: absolute; left: -.01em; bottom: .225em; width: .19em; height: .49em; clip-path: polygon(0 0, 100% 0, 76% 100%, 24% 100%); border-radius: .05em; background: var(--bar); transform: scaleY(0); transform-origin: 50% 140%; transition: transform .22s ease-in; }
+.bang { position: relative; display: inline-block; width: .2em; height: .2em; margin-left: .09em; } .bang .dot { display: block; margin: 0; }
+.bang::before { content: ''; position: absolute; left: -.005em; bottom: .255em; width: .21em; height: .46em; clip-path: polygon(0 0, 100% 0, 76% 100%, 24% 100%); border-radius: .05em; background: var(--bar); transform: scaleY(0); transform-origin: 50% 140%; transition: transform .22s ease-in; }
 .bang:has(.here)::before, .calm .bang::before { transform: none; transition: transform .8s var(--spring); }
+#wake { position: fixed; z-index: 39; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 #flyer { position: fixed; z-index: 40; left: -12px; top: -12px; width: 24px; height: 24px; border-radius: 50%; background: var(--brand); pointer-events: none; will-change: transform; visibility: hidden; }
 
 /* Text hops in word by word (reveal.js) */
@@ -94,7 +95,6 @@ h1 { font-size: clamp(46px, 8.5vw, 150px); letter-spacing: -.055em; line-height:
 .block { padding-top: var(--gap); }
 .head { display: flex; align-items: baseline; justify-content: space-between; gap: 24px; margin-bottom: clamp(28px, 4.5vh, 48px); }
 .head p { color: var(--soft); }
-.stage { position: sticky; top: var(--nav); height: calc(100svh - var(--nav)); display: flex; flex-direction: column; overflow: clip; touch-action: pan-y pinch-zoom; user-select: none; -webkit-user-select: none; } #track { cursor: grab; } .dragging, .dragging * { cursor: grabbing !important; }
 
 /* Reels */
 #reel-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: clamp(12px, 1.5vw, 24px); }
@@ -105,9 +105,10 @@ h1 { font-size: clamp(46px, 8.5vw, 150px); letter-spacing: -.055em; line-height:
 /* Posts on the line */
 .posts { margin-top: calc(var(--gap) - 24px); }
 .posts .head { padding-top: 24px; margin-bottom: 0; width: 100%; }
-#track { position: relative; flex: 1; will-change: transform; }
+#rail { overflow: auto hidden; overscroll-behavior-x: contain; scrollbar-width: none; cursor: grab; user-select: none; -webkit-user-select: none; } #rail::-webkit-scrollbar { display: none; } .dragging, .dragging * { cursor: grabbing !important; }
+#track { position: relative; }
 #track > svg { position: absolute; left: 0; top: 0; overflow: visible; } #track > svg path + path { stroke: var(--cord); }
-.post { position: absolute; left: 0; top: 0; height: var(--ph); padding: 0; border: 0; background: none; transform-origin: 50% -24px; will-change: transform; }
+.post { position: absolute; left: 0; top: 0; padding: 0; border: 0; background: none; transform-origin: 50% -24px; will-change: transform; }
 .post img { width: 100%; height: 100%; object-fit: cover; padding: 10px; background: #fff; border-radius: 5px; box-shadow: 0 0 0 1px #0c0d140a, 0 2px 4px #0c0d140d, 0 14px 28px -6px #0c0d1420, 0 40px 60px -24px #0c0d142e; }
 .post svg { position: absolute; z-index: 1; left: 50%; top: -29px; width: 15px; height: 40px; margin-left: -7.5px; filter: drop-shadow(0 2px 2px #0c0d1433); }
 
@@ -217,7 +218,6 @@ footer { display: flex; align-items: flex-end; justify-content: space-between; g
 }
 
 /* Reduced motion: no pinned scenes, everything laid out plainly */
-.calm .posts { height: auto; } .calm .stage { position: static; height: auto; overflow: visible; }
-.calm #track { display: flex; flex-wrap: wrap; gap: 24px; padding: 32px var(--gut) 0; } .calm .post { position: relative; --ph: 420px; } .calm .post svg { display: none; }
+.calm #track { display: flex; flex-wrap: wrap; gap: 24px; padding: 32px var(--gut) 0; } .calm .post { position: relative; height: 420px; } .calm .post svg { display: none; }
 
 @media (max-width: 350px) { .nav-logo { width: 116px; } .nav nav { gap: 12px; } #theme { margin-left: -8px; } }
