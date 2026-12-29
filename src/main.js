@@ -52,11 +52,6 @@ const el = html => {
 };
 $('.nav-logo').innerHTML = logo();
 $('#foot-logo').innerHTML = logo({ tagline: true });
-$('[data-mail]').href = `mailto:${C.contact.email}`;
-$('[data-mail]').textContent = C.contact.email;
-$('[data-phone]').href = `tel:${C.contact.phone.replaceAll(' ', '')}`;
-$('[data-phone]').textContent = `Call ${C.contact.phone}`;
-$('[data-insta]').href = C.contact.instagram;
 // Photos and videos come from the GitHub copy of this site, which loads many times faster than workers.dev on some Indian networks.
 // If a file can't load from there, the site's own copy takes over.
 const fast = 'https://shlokbhavsar-2005.github.io/marqverse-site/';
@@ -88,20 +83,20 @@ const clip = `<svg viewBox="0 0 15 40" aria-hidden="true"><rect x="1.5" width="1
 $('#track').append(
   el(`<svg aria-hidden="true"><defs><linearGradient id="clip"><stop stop-color="#14151c"/><stop offset=".3" stop-color="#4b4e5c"/><stop offset=".5" stop-color="#23252f"/><stop offset="1" stop-color="#0c0d14"/></linearGradient></defs>
     <path fill="none" stroke="#0c0d14" stroke-opacity=".07" stroke-width="3" transform="translate(0 5)"/><path fill="none" stroke="#2a2c38" stroke-width="1.6"/></svg>`),
-  ...C.posts.map(([file, brand, ratio]) => {
+  ...C.posts.map(([file, brand, ratio, about]) => {
     const src = `${from}media/posts/${file}.webp`;
-    const b = el(`<button class="post" type="button" data-ratio="${ratio}" style="aspect-ratio:${ratio}" aria-label="Open the ${brand} post">${clip}<img src="${src}" alt="" draggable="false"></button>`);
-    b.onclick = () => view(`<img src="${src}" alt="Instagram post for ${brand}">`);
+    const b = el(`<button class="post" type="button" data-ratio="${ratio}" style="aspect-ratio:${ratio}" aria-label="Open the ${brand} post">${clip}<img src="${src}" alt="Instagram post for ${brand}: ${about}" draggable="false"></button>`);
+    b.onclick = () => view(`<img src="${src}" alt="Instagram post for ${brand}: ${about}">`);
     return b;
   }),
 );
-$('#site-list').append(...C.sites.map(p => el(`<article class="site${p.phone ? ' on-phone' : ''}">
+$('#site-list').replaceChildren(...C.sites.map(p => el(`<article class="site${p.phone ? ' on-phone' : ''}">
   <a class="frame" href="${p.link}" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><video src="${from}media/sites/${p.file}.mp4?v=2" poster="${from}media/sites/${p.file}.jpg" muted loop playsinline preload="none"></video></a>
   <div class="about-site"><h3>${p.name}</h3><p>${p.text}</p><a class="visit" href="${p.link}" target="_blank" rel="noopener">Visit ${p.name}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9"/></svg></a></div>
 </article>`)));
-$('#service-list').append(...C.services.map(([a, b]) => el(`<li><h3>${a}</h3><p>${b}</p></li>`)));
+$('#service-list').replaceChildren(...C.services.map(([a, b]) => el(`<li><h3>${a}</h3><p>${b}</p></li>`)));
 const figure = (r, n) => r.before + n.toLocaleString('en-IN') + r.after;
-$('#result-list').append(...C.results.map(r => el(`<li><p class="label">${r.label}</p><p class="num" role="img" aria-label="${figure(r, r.number)}">${figure(r, r.number)}</p></li>`)));
+$('#result-list').replaceChildren(...C.results.map(r => el(`<li><p class="label">${r.label}</p><p class="num" role="img" aria-label="${figure(r, r.number)}">${figure(r, r.number)}</p></li>`)));
 
 /* ---------- reviews: cards in a loop, moving on by themselves; swipe, arrows or bars to move by hand ---------- */
 {
@@ -112,7 +107,7 @@ $('#result-list').append(...C.results.map(r => el(`<li><p class="label">${r.labe
     return el(`<figure class="quote" style="--size:${size}"><svg class="mark" viewBox="0 0 40 30" aria-hidden="true"><path d="M0 30V17C0 7 5 1 15 0l1.500 4.500C10.500 6 8 9 8 13h8v17zM23 30V17C23 7 28 1 38 0l1.500 4.500C33.500 6 31 9 31 13h8v17z"/></svg><blockquote>${r.text}</blockquote><figcaption><span class="chip${r.dark ? ' black' : ''}">${tile(r)}</span><span><b>${r.name}</b><span>${r.note}</span></span></figcaption></figure>`);
   });
   const turns = C.reviews.map(r => el(`<button type="button" aria-label="Review from ${r.name}"><i></i></button>`));
-  box.append(...slides);
+  box.replaceChildren(...slides);
   $('#turns').append(...turns);
   let now = 0, line, held = calm, over = false, inView = false;
   const run = () => { if (line) (held || over || !inView ? line.pause() : line.play()); };

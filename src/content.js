@@ -43,15 +43,15 @@ export const reels = [
   ['choco-berry-bowls', 'Choco Berry Bowls'],
 ];
 
-// file, brand, width divided by height
+// file, brand, width divided by height, what it shows (for Google Images and screen readers)
 export const posts = [
-  ['angel-rajasthan', 'Angel Travels', 2 / 3],
-  ['delta-kedarnath', 'Delta Trips', 0.8],
-  ['meracraft-mandala', 'MeraCraft', 0.75],
-  ['adinath-mercedes', 'Adinath Travels', 1],
-  ['bal-gopal-about', 'Bal Gopal Collection', 0.75],
-  ['ujwal-mandir', 'Ujwal Glass', 0.75],
-  ['marqverse-plus-four', 'Marqverse', 0.8],
+  ['angel-rajasthan', 'Angel Travels', 2 / 3, 'Rajasthan tour package'],
+  ['delta-kedarnath', 'Delta Trips', 0.8, 'Kedarnath tour package'],
+  ['meracraft-mandala', 'MeraCraft', 0.75, 'handmade lotus mandala wall art'],
+  ['adinath-mercedes', 'Adinath Travels', 1, 'Mercedes-Benz E-Class car hire'],
+  ['bal-gopal-about', 'Bal Gopal Collection', 0.75, 'about the store'],
+  ['ujwal-mandir', 'Ujwal Glass', 0.75, 'premium glass mandir'],
+  ['marqverse-plus-four', 'Marqverse', 0.8, 'four things every brand needs'],
 ];
 
 export const sites = [
