@@ -1,8 +1,15 @@
+// The page itself lives at https://marqverse.com only: www, http and the old workers.dev link are sent there.
 // iPhones only play a video when the server can send it in parts (HTTP 206), which static files here don't do by themselves
 export default {
   async fetch(request, env) {
+    const url = new URL(request.url);
+    if (!url.pathname.startsWith('/media/')) {
+      const local = /^(localhost|127\.0\.0\.1)$/.test(url.hostname);
+      if (!local && (url.hostname !== 'marqverse.com' || url.protocol !== 'https:')) return Response.redirect(`https://marqverse.com/${url.search}`, 301);
+      return env.ASSETS.fetch(request);
+    }
     const range = /^bytes=(\d*)-(\d*)$/.exec(request.headers.get('range') || '');
-    const video = new URL(request.url).pathname.endsWith('.mp4');
+    const video = url.pathname.endsWith('.mp4');
     const whole = new Request(request);
     whole.headers.delete('range');
     if (video && range) { whole.headers.delete('if-none-match'); whole.headers.delete('if-modified-since'); }
