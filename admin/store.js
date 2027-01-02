@@ -38,6 +38,7 @@ export async function remove(table, id) {
   const row = by(table, id);
   if (!demo) await call(`${table}/${encodeURIComponent(id)}`, { method: 'DELETE' });
   db[table] = db[table].filter(r => r.id !== id);
+  if (table === 'content') for (const t of ['ads', 'shoots']) db[t].forEach(r => { if (r.content_id === id) r.content_id = null; });
   changed();
   return row;
 }
@@ -94,5 +95,12 @@ export function monthMoney(month) {
   return { sales, spent, in: sum(sales), out: sum(spent), profit: sum(sales) - sum(spent) };
 }
 // Reels and posts without a date belong to the month we are in
-export const contentIn = month => db.content.filter(c => (c.date || today()).startsWith(month));
+export const contentMonth = c => (c.date || today()).slice(0, 7);
+export const contentIn = month => db.content.filter(c => contentMonth(c) === month);
+// An ad or a model counts in the month of its reel, or in its own month when it isn't for one reel
+const reelMonth = (r, own) => { const c = r.content_id && by('content', r.content_id); return c ? contentMonth(c) : own; };
+export const costsIn = (client, month) => ({
+  ads: of('ads', client).filter(a => !month || reelMonth(a, a.month) === month),
+  models: of('shoots', client).filter(s => s.model_fee && (!month || reelMonth(s, (s.date || today()).slice(0, 7)) === month)),
+});
 export const isLate = (r, doneAs) => !!r.date && r.date < today() && r.status !== doneAs;

@@ -33,8 +33,8 @@ export const TABLES = {
   expenses: { client_id: client, date: need(date), amount: need(money), what: need(text(120)) },
   tasks: { client_id: client, title: need(text(200)), due: like(date), done: flag },
   content: { client_id: need(client), type: need({ one: ['reel', 'post'] }), title: text(200), status: { one: ['pending', 'scheduled', 'uploaded'] }, date: like(date), time: like(time), link: text(400) },
-  shoots: { client_id: need(client), title: text(200), status: { one: ['upcoming', 'pending', 'done'] }, date: like(date), time: like(time), model: text(80), model_fee: money, model_paid_on: like(date) },
-  ads: { client_id: need(client), month: need(month), name: text(120), spend: need(money), leads: count, bookings: count, revenue: money },
+  shoots: { client_id: need(client), content_id: text(80), title: text(200), status: { one: ['upcoming', 'pending', 'done'] }, date: like(date), time: like(time), model: text(80), model_fee: money, model_paid_on: like(date) },
+  ads: { client_id: need(client), content_id: text(80), month: need(month), name: text(120), spend: need(money), leads: count, bookings: count, revenue: money },
   media: { kind: need({ one: ['reel', 'post', 'logo', 'showreel'] }), name: need(text(80)), about: text(160), pos: count, hidden: flag, src: need(path), preview: like(path), poster: like(path), ratio: { min: 0.2, max_n: 5 }, dark: flag },
 };
 

@@ -6,7 +6,12 @@ import schema from './schema.sql';
 export class Store extends DurableObject {
   constructor(ctx, env) {
     super(ctx, env);
-    ctx.blockConcurrencyWhile(async () => { ctx.storage.sql.exec(schema); });
+    ctx.blockConcurrencyWhile(async () => {
+      const { sql } = ctx.storage;
+      sql.exec(schema);
+      // databases made before 3 January 2027 don't have the link to a reel yet
+      for (const t of ['shoots', 'ads']) if (!sql.exec(`SELECT 1 FROM pragma_table_info('${t}') WHERE name = 'content_id'`).toArray().length) sql.exec(`ALTER TABLE ${t} ADD COLUMN content_id TEXT REFERENCES content (id) ON DELETE SET NULL`);
+    });
   }
   // All of them are saved, or none
   run(list) {

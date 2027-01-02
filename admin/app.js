@@ -1,20 +1,22 @@
 import '../src/style-font.css';
 import './admin.css';
 import { missingCharges, nextMonth, thisMonth, today } from './rules.js';
-import { balance, by, call, clearDummy, contentIn, db, demo, events, hasDummy, isLate, keyFrom, load, monthMoney, newId, newSalt, of, received, remove, removeClient, save, sum } from './store.js';
-import { $, $$, addDays, ask, chip, clock, closeSheet, dateLong, dateShort, dayName, empty, esc, form, icon, many, monthName, monthNav, monthShort, num, oops, rs, sheet, since, toast } from './ui.js';
+import { balance, by, call, clearDummy, contentIn, contentMonth, costsIn, db, demo, events, hasDummy, isLate, keyFrom, load, monthMoney, newId, newSalt, of, received, remove, removeClient, save, sum } from './store.js';
+import { $, $$, addDays, ask, back, card, cardTop, chip, clock, closeSheet, dateLong, dateShort, dayLong, dayName, empty, esc, form, icon, many, monthName, monthNav, monthShort, num, oops, refreshCard, rs, sheet, since, toast } from './ui.js';
 import { websiteActions, websiteView } from './website.js';
 import { logo } from '../src/logo.js';
 
 const app = $('#app');
-const PAGES = [['home', 'Home'], ['clients', 'Clients'], ['content', 'Content'], ['ads', 'Meta ads'], ['money', 'Money'], ['website', 'Website']];
+const PAGES = [['home', 'Home'], ['clients', 'Clients'], ['content', 'Content'], ['ads', 'Costs'], ['money', 'Money'], ['website', 'Website']];
 // What is being looked at; kept while moving between pages
-const see = { month: thisMonth(), client: '', tab: 'calendar', show: 'active', find: '', ads: '', adsMonth: '', web: 'reel' };
+const see = { month: thisMonth(), client: '', tab: 'calendar', show: 'active', find: '', span: 'month', web: 'reel' };
 const clientName = id => esc(by('clients', id)?.name || '');
 const sorted = list => [...list].sort((a, b) => a.name.localeCompare(b.name));
 const clientOptions = (none, keep) => [['', none || 'Choose a client'], ...sorted(db.clients.filter(c => c.status !== 'ended' || c.id === keep)).map(c => [c.id, c.name])];
 const when = (a, b) => `${a.date || '9'}${a.time || '99'}`.localeCompare(`${b.date || '9'}${b.time || '99'}`);
 const KIND = { reel: 'Reel', post: 'Post' };
+// "Reel 2": the second reel of that client in that month
+const nth = c => `${KIND[c.type]} ${db.content.filter(x => x.client_id === c.client_id && x.type === c.type && contentMonth(x) === contentMonth(c)).sort(when).indexOf(c) + 1}`;
 const CONTENT = [['pending', 'Pending'], ['scheduled', 'Scheduled'], ['uploaded', 'Uploaded']];
 const SHOOT = [['upcoming', 'Upcoming'], ['pending', 'Pending'], ['done', 'Done']];
 const CLIENT = [['active', 'Active'], ['paused', 'Paused'], ['ended', 'Ended']];
@@ -50,7 +52,7 @@ const views = {
         <ul class="rows">${open.map(t => `<li><button type="button" class="box" data-done="${t.id}" aria-label="Mark done: ${esc(t.title)}">${icon('check')}</button><button type="button" class="open" data-edit="tasks:${t.id}"><b>${esc(t.title)}</b><span class="soft">${[t.due && (t.due < today() ? `<em class="late">Late, ${dateShort(t.due)}</em>` : dayName(t.due)), t.client_id && clientName(t.client_id)].filter(Boolean).join(' · ') || 'No date'}</span></button></li>`).join('') || '<li class="soft">All done.</li>'}</ul>
       </section>
       <section class="panel"><h2>Coming up</h2>
-        <ul class="rows">${next.slice(0, 8).map(r => `<li><button type="button" class="open" data-edit="${r.what}:${r.id}"><span class="what">${icon(r.what === 'shoots' ? 'camera' : r.type)}</span><span><b>${clientName(r.client_id)}</b><span class="soft">${r.what === 'shoots' ? 'Shoot' : KIND[r.type]}${r.title ? `: ${esc(r.title)}` : ''}</span></span><span class="end">${r.date < today() ? `<em class="late">Late</em>` : dayName(r.date)}<span class="soft">${r.date < today() ? dateShort(r.date) : clock(r.time)}</span></span></button></li>`).join('') || '<li class="soft">Nothing in the next 7 days.</li>'}</ul>
+        <ul class="rows">${next.slice(0, 8).map(r => `<li><button type="button" class="open" data-${r.what === 'content' ? 'open' : 'edit'}="${r.what}:${r.id}"><span class="what">${icon(r.what === 'shoots' ? 'camera' : r.type)}</span><span><b>${clientName(r.client_id)}</b><span class="soft">${r.what === 'shoots' ? 'Shoot' : KIND[r.type]}${r.title ? `: ${esc(r.title)}` : ''}</span></span><span class="end">${r.date < today() ? `<em class="late">Late</em>` : dayName(r.date)}<span class="soft">${r.date < today() ? dateShort(r.date) : clock(r.time)}</span></span></button></li>`).join('') || '<li class="soft">Nothing in the next 7 days.</li>'}</ul>
         ${next.length > 8 ? `<a class="link" href="#content">See all ${next.length}</a>` : ''}
       </section>
       <section class="panel"><h2>Payments to collect</h2>
@@ -71,26 +73,19 @@ const views = {
 
   content() {
     const only = see.client, mine = list => (only ? list.filter(r => r.client_id === only) : list);
-    const tabs = [['calendar', 'Calendar'], ['list', 'Reels and posts'], ['shoots', 'Shoots']];
+    const tabs = [['calendar', 'Calendar'], ['list', 'List'], ['shoots', 'Shoots'], ['totals', 'Totals']];
     return `<header class="top"><h1>Content</h1><div class="acts"><button class="btn" data-add="shoot">${icon('camera')}Add shoot</button><button class="btn main" data-add="content">${icon('plus')}Add reel or post</button></div></header>
     <div class="bar">${monthNav(see.month)}<select data-see="client" aria-label="Client">${clientOptions('All clients', only).map(([k, l]) => `<option value="${k}"${k === only ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select></div>
-    ${counts(mine(contentIn(see.month)), only)}
-    <div class="tabs under" role="group" aria-label="View">${tabs.map(([k, l]) => `<button type="button" data-set="tab:${k}" aria-pressed="${see.tab === k}">${l}</button>`).join('')}</div>
-    ${{ calendar, list: contentList, shoots: shootList }[see.tab](mine)}`;
+    <div class="tabs view" role="group" aria-label="View">${tabs.map(([k, l]) => `<button type="button" data-set="tab:${k}" aria-pressed="${see.tab === k}">${l}</button>`).join('')}</div>
+    ${{ calendar, list: contentList, shoots: shootList, totals: () => counts(mine(contentIn(see.month)), only) }[see.tab](mine)}`;
   },
 
   ads() {
-    if (!db.clients.length) return `<header class="top"><h1>Meta ads</h1></header>${empty('Add a client first', 'Ads are kept client by client.', '<button class="btn main" data-add="client">Add a client</button>')}`;
-    if (!by('clients', see.ads)) see.ads = db.ads.at(-1)?.client_id || sorted(db.clients)[0].id;
-    const all = of('ads', see.ads).sort((a, b) => b.month.localeCompare(a.month)), months = [...new Set(all.map(a => a.month))];
-    if (!months.includes(see.adsMonth)) see.adsMonth = '';
-    const rows = all.filter(a => !see.adsMonth || a.month === see.adsMonth);
-    const has = k => rows.some(a => a[k] !== null && a[k] !== undefined), t = { spend: sum(rows, 'spend'), leads: sum(rows, 'leads'), bookings: sum(rows, 'bookings'), revenue: sum(rows, 'revenue') };
-    const line = (label, value, note = '') => `<div><dt>${label}</dt><dd>${value ?? '<span class="soft none">Not added yet</span>'}${note ? `<small class="soft">${note}</small>` : ''}</dd></div>`;
-    return `<header class="top"><h1>Meta ads</h1><button class="btn main" data-add="ad">${icon('plus')}Add ad result</button></header>
-    <div class="bar"><select class="wide" data-see="ads" aria-label="Choose client">${clientOptions('', see.ads).slice(1).map(([k, l]) => `<option value="${k}"${k === see.ads ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select>${months.length > 1 ? `<select data-see="adsMonth" aria-label="Month"><option value="">All months</option>${months.map(m => `<option value="${m}"${m === see.adsMonth ? ' selected' : ''}>${monthName(m)}</option>`).join('')}</select>` : ''}</div>
-    ${rows.length ? `<section class="panel"><dl class="facts five">${line('Ad spent', rs(t.spend))}${line('Leads', has('leads') ? num(t.leads) : null)}${line('Cost per lead', t.leads ? rs(Math.round(t.spend / t.leads)) : null)}${line('Confirmed bookings', has('bookings') ? num(t.bookings) : null)}${line('Revenue', has('revenue') ? rs(t.revenue) : null)}</dl></section>
-    <div class="table ads" role="table"><div role="row" class="hd"><span role="columnheader">Month</span><span role="columnheader" class="r">Ad spent</span><span role="columnheader" class="r">Leads</span><span role="columnheader" class="r">Cost per lead</span><span role="columnheader" class="r">Bookings</span><span role="columnheader" class="r">Revenue</span></div>${rows.map(a => `<button type="button" role="row" data-edit="ads:${a.id}"><span role="cell"><b>${monthName(a.month)}</b><span class="soft">${esc(a.name || '')}</span></span><span role="cell" class="r" data-l="Ad spent">${rs(a.spend)}</span><span role="cell" class="r" data-l="Leads">${a.leads === null ? '–' : num(a.leads)}</span><span role="cell" class="r" data-l="Cost per lead">${a.leads ? rs(Math.round(a.spend / a.leads)) : '–'}</span><span role="cell" class="r" data-l="Bookings">${a.bookings === null ? 'Add' : num(a.bookings)}</span><span role="cell" class="r" data-l="Revenue">${a.revenue === null ? 'Add' : rs(a.revenue)}</span></button>`).join('')}</div>` : empty(`No ads added for ${clientName(see.ads)}`, 'Add how much was spent and how many leads came. Cost per lead is worked out for you.', `<button class="btn main" data-add="ad">Add ad result</button>`)}`;
+    const all = see.span === 'all', month = all ? null : see.month;
+    const rows = sorted(db.clients).map(c => ({ c, ...costsIn(c.id, month) })).filter(r => r.c.status === 'active' || r.ads.length || r.models.length);
+    return `<header class="top"><h1>Meta ads and models</h1><div class="acts"><button class="btn" data-add="shoot" data-status-new="pending">${icon('plus')}Add model</button><button class="btn main" data-add="ad">${icon('plus')}Add Meta ad</button></div></header>
+    <div class="bar">${all ? '<b class="all">All months together</b>' : monthNav(month)}<div class="tabs" role="group" aria-label="Show">${[['month', 'One month'], ['all', 'All months']].map(([k, l]) => `<button type="button" data-set="span:${k}" aria-pressed="${see.span === k}">${l}</button>`).join('')}</div></div>
+    ${rows.length ? `${costTable('Client', rows.map(r => ({ ...r, tag: 'a', attr: `href="#clients/${r.c.id}"`, name: esc(r.c.name) })))}<p class="soft hint">Open a client to see every reel and post of the month. Ad spend isn’t taken out of the profit in Money.</p>` : empty('Add a client first', 'Ads and models are kept client by client.', '<button class="btn main" data-add="client">Add client</button>')}`;
   },
 
   money() {
@@ -120,7 +115,6 @@ function oneClient(id) {
   const c = by('clients', id);
   if (!c) return `<header class="top"><h1>Client not found</h1></header><a class="link" href="#clients">Back to clients</a>`;
   const b = balance(c), pays = of('payments', id).sort((x, y) => y.date.localeCompare(x.date)), charges = of('charges', id).sort((x, y) => y.month.localeCompare(x.month));
-  const models = of('shoots', id).filter(s => s.model || s.model_fee).sort(when), owed = sum(models.filter(s => !s.model_paid_on), 'model_fee');
   return `<a class="back" href="#clients">${icon('back')}Clients</a>
   <header class="top"><h1>${esc(c.name)}</h1><div class="acts">${pick(`data-status="clients:${id}"`, CLIENT, c.status, 'Client status')}<button class="btn" data-edit="clients:${id}">${icon('edit')}Edit</button><button class="btn main" data-add="payment" data-client="${id}"${b.kind === 'pending' ? ` data-amount="${b.amount}"` : ''}>${icon('plus')}Add payment</button></div></header>
   <section class="panel"><dl class="facts four">
@@ -129,12 +123,35 @@ function oneClient(id) {
     <div><dt>Total till now</dt><dd>${rs(received(c))}<small class="soft">received</small></dd></div>
     <div><dt>Payment</dt><dd>${b.amount ? rs(b.amount) : b.label}<small>${b.amount ? chip(b.kind, b.label) : ''}</small></dd></div></dl>
     ${c.package || c.notes || c.phone ? `<div class="about">${c.package ? `<p>${esc(c.package)}</p>` : ''}${c.notes ? `<p class="soft">${esc(c.notes)}</p>` : ''}${c.phone ? `<a class="link" href="tel:${esc(c.phone.replace(/[^\d+]/g, ''))}">${esc(c.phone)}</a>` : ''}</div>` : ''}</section>
-  ${counts(contentIn(thisMonth()).filter(x => x.client_id === id), id, `${monthName(thisMonth())}: reels and posts`)}
+  ${monthWork(c)}
   <div class="two">
     <section class="panel"><div class="head"><h2>Payments received</h2></div><ul class="rows">${pays.map(p => `<li><button type="button" class="open" data-edit="payments:${p.id}"><span><b>${rs(p.amount)}</b><span class="soft">${esc(p.note || '')}</span></span><span class="end soft">${dateLong(p.date)}</span></button></li>`).join('')}${c.opening ? `<li><button type="button" class="open" data-edit="clients:${id}"><span><b>${rs(c.opening)}</b><span class="soft">Received before ${monthName(c.from_month)}</span></span></button></li>` : ''}${pays.length || c.opening ? '' : '<li class="soft">Nothing received yet.</li>'}</ul></section>
     <section class="panel"><div class="head"><h2>Charged to client</h2><button class="btn small" data-add="charge" data-client="${id}">Add extra</button></div><ul class="rows">${charges.map(x => `<li><button type="button" class="open" data-edit="charges:${x.id}"><span><b>${rs(x.amount)}</b><span class="soft">${esc(x.what || 'Monthly package')}</span></span><span class="end soft">${monthName(x.month)}</span></button></li>`).join('') || '<li class="soft">Monthly charges are added by themselves once a price is set.</li>'}</ul></section>
-  </div>
-  <section class="panel"><div class="head"><h2>Model payments</h2><span class="soft">${models.length ? (owed ? `${rs(owed)} to pay` : 'All paid') : ''}</span><button class="btn small" data-add="shoot" data-client="${id}">Add shoot</button></div>${models.length ? shootTable(models) : '<p class="soft">Add a shoot with a model name and the payment shows here.</p>'}</section>`;
+  </div>`;
+}
+
+// One client, one month: every reel and post with its own ad and model cost, then whatever isn't for one reel
+function monthWork(c) {
+  const { ads, models } = costsIn(c.id, see.month), list = contentIn(see.month).filter(x => x.client_id === c.id).sort((a, b) => b.type.localeCompare(a.type) || when(a, b));
+  const mine = (rows, x) => rows.filter(r => r.content_id === x.id), plan = t => { const n = list.filter(x => x.type === t).length, goal = c[`${t}s`]; return `${n}${goal ? ` of ${goal}` : ''} ${t}s`; };
+  const rows = [
+    ...list.map(x => ({ attr: `data-open="content:${x.id}"`, name: nth(x), chip: chip(x.status, x.status[0].toUpperCase() + x.status.slice(1)), about: x.title, ads: mine(ads, x), models: mine(models, x) })),
+    ...ads.filter(a => !a.content_id).map(a => ({ attr: `data-edit="ads:${a.id}"`, name: esc(a.name || 'Meta ad'), about: 'Not for one reel', ads: [a], models: [] })),
+    ...models.filter(s => !s.content_id).map(s => ({ attr: `data-edit="shoots:${s.id}"`, name: esc(s.title || 'Shoot'), about: 'Not for one reel', ads: [], models: [s] })),
+  ];
+  return `<section class="work"><div class="bar">${monthNav(see.month)}<div class="acts"><span class="soft">${plan('reel')}, ${plan('post')}</span><button class="btn small" data-add="ad" data-client="${c.id}">Add Meta ad</button><button class="btn small" data-add="content" data-client="${c.id}">Add reel or post</button></div></div>
+  ${rows.length ? costTable('Reel or post', rows) : empty(`Nothing in ${monthName(see.month)}`, 'Add a reel or post, then open it to add its ad and model cost.')}</section>`;
+}
+function costTable(first, rows) {
+  const line = ({ ads, models }) => {
+    const t = k => (ads.some(a => a[k] !== null && a[k] !== undefined) ? sum(ads, k) : null), spend = t('spend'), leads = t('leads');
+    return [['Meta ads', spend, rs], ['Leads', leads, num], ['Cost per lead', leads ? Math.round(spend / leads) : null, rs], ['Bookings', t('bookings'), num], ['Revenue', t('revenue'), rs], ['Model', models.length ? sum(models, 'model_fee') : null, rs]]
+      .map(([l, v, f]) => `<span role="cell" class="r${v === null ? ' nil' : ''}" data-l="${l}">${v === null ? '–' : f(v)}</span>`).join('');
+  };
+  const total = { ads: rows.flatMap(r => r.ads), models: rows.flatMap(r => r.models) };
+  return `<div class="table costs" role="table"><div role="row" class="hd"><span role="columnheader">${first}</span>${['Meta ads', 'Leads', 'Cost per lead', 'Bookings', 'Revenue', 'Model'].map(l => `<span role="columnheader" class="r">${l}</span>`).join('')}</div>
+  ${rows.map(r => { const tag = r.tag || 'button'; return `<${tag} role="row" ${tag === 'button' ? 'type="button" ' : ''}${r.attr}><span role="cell"><span class="nm"><b>${r.name}</b>${r.chip || ''}</span>${r.about ? `<span class="soft">${esc(r.about)}</span>` : ''}</span>${line(r)}</${tag}>`; }).join('')}
+  ${rows.length > 1 && (total.ads.length || total.models.length) ? `<div role="row" class="total"><span role="cell"><b>Total</b></span>${line(total)}</div>` : ''}</div>`;
 }
 
 // How many reels and posts are uploaded, scheduled and pending, client by client
@@ -149,28 +166,49 @@ function counts(list, only, title = '') {
   return `<section class="panel tight">${title ? `<h2>${title}</h2>` : ''}<div class="table counts-table" role="table"><div class="groups" aria-hidden="true"><span></span><span>Reels</span><span>Posts</span></div><div role="row" class="hd"><span role="columnheader">Client</span>${['reel', 'post'].map(() => '<span role="columnheader">Planned</span><span role="columnheader" class="r">Uploaded</span><span role="columnheader" class="r">Scheduled</span><span role="columnheader" class="r">Pending</span>').join('')}</div>${clients.map(c => `<div role="row"><span role="cell"><b>${esc(c.name)}</b></span>${cell(c, 'reel')}${cell(c, 'post')}</div>`).join('')}</div></section>`;
 }
 
-const statusOf = r => (r.model !== undefined ? SHOOT : CONTENT).find(([k]) => k === r.status)[1];
+const isShoot = r => r.type === undefined;
+// What a reel, post or shoot says in one line
+const about = r => [isShoot(r) ? 'Shoot' : KIND[r.type], isShoot(r) && r.model ? esc(r.model) : esc(r.title || '')].filter(Boolean).join(': ');
 function calendar(mine) {
   const m = see.month, first = new Date(`${m}-01T12:00:00Z`), lead = (first.getUTCDay() + 6) % 7, days = new Date(Date.UTC(first.getUTCFullYear(), first.getUTCMonth() + 1, 0)).getUTCDate();
-  const all = [...mine(db.content).map(r => ({ ...r, table: 'content' })), ...mine(db.shoots).map(r => ({ ...r, table: 'shoots' }))];
-  const item = r => `<button type="button" class="event ${r.status}" data-edit="${r.table}:${r.id}" aria-label="${clientName(r.client_id)}, ${r.table === 'shoots' ? 'shoot' : KIND[r.type]}, ${statusOf(r)}">${icon(r.table === 'shoots' ? 'camera' : r.type)}<span><b>${clientName(r.client_id)}</b><span class="t">${[clock(r.time), r.table === 'shoots' ? r.model && esc(r.model) : esc(r.title || '')].filter(Boolean).join(' · ')}</span></span></button>`;
-  const old = (d, here) => !see.past && d < today() && m === thisMonth() && here.length && here.every(r => r.status === 'uploaded' || r.status === 'done');
-  const cells = Array.from({ length: days }, (_, i) => { const d = `${m}-${String(i + 1).padStart(2, '0')}`, here = all.filter(r => r.date === d).sort(when); return `<div class="day${d === today() ? ' now' : ''}${here.length ? '' : ' bare'}${old(d, here) ? ' past' : ''}"><button type="button" class="date" data-add="content" data-date="${d}" aria-label="Add on ${dateLong(d)}"><span class="n">${i + 1}</span><span class="name">${dayName(d)}</span>${icon('plus')}</button>${here.map(item).join('')}</div>`; }).join('');
-  const undated = all.filter(r => !r.date);
-  return `<p class="legend">${[['pending', 'Pending'], ['scheduled', 'Scheduled or upcoming'], ['uploaded', 'Uploaded or done']].map(([k, l]) => `<span><i class="${k}"></i>${l}</span>`).join('')}</p>
-  ${cells.includes(' past"') ? '<button type="button" class="link only-phone earlier" data-set="past:1">Show earlier days</button>' : ''}
-  <div class="calendar"><div class="week" aria-hidden="true">${['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map(d => `<span>${d}</span>`).join('')}</div><div class="days" style="--lead:${lead + 1}">${cells}</div></div>
-  ${all.some(r => r.date?.startsWith(m)) ? '' : `<p class="soft only-phone">Nothing in ${monthName(m)} yet.</p>`}
-  ${undated.length ? `<section class="panel undated"><h2>No date yet</h2><div>${undated.map(item).join('')}</div></section>` : ''}`;
+  const all = [...mine(db.content), ...mine(db.shoots)].sort(when), undated = all.filter(r => !r.date && r.status !== 'done');
+  const cells = Array.from({ length: days }, (_, i) => {
+    const d = `${m}-${String(i + 1).padStart(2, '0')}`, here = all.filter(r => r.date === d);
+    return `<button type="button" class="day${d === today() ? ' now' : ''}" data-day="${d}" aria-label="${dayLong(d)}, ${here.length ? many(here.length, 'item') : 'nothing'}"><span class="n">${i + 1}</span><span class="pills">${here.slice(0, 3).map(r => `<i class="${r.status}">${clientName(r.client_id)}</i>`).join('')}</span>${here.length > 3 ? `<span class="more">+${here.length - 3}<span> more</span></span>` : ''}</button>`;
+  }).join('');
+  return `<div class="calendar"><div class="week" aria-hidden="true">${['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map(d => `<span>${d}</span>`).join('')}</div><div class="days" style="--lead:${lead + 1}">${cells}</div></div>
+  <p class="legend">${[['pending', 'Pending'], ['scheduled', 'Scheduled'], ['uploaded', 'Done']].map(([k, l]) => `<span><i class="${k}"></i>${l}</span>`).join('')}</p>
+  ${undated.length ? `<section class="panel"><h2>No date yet</h2><ul class="rows">${undated.map(entry).join('')}</ul></section>` : ''}`;
 }
+const entry = r => { const t = isShoot(r) ? 'shoots' : 'content'; return `<li><button type="button" class="open" data-${isShoot(r) ? 'edit' : 'open'}="${t}:${r.id}"><span class="what">${icon(isShoot(r) ? 'camera' : r.type)}</span><span><b>${clientName(r.client_id)}</b><span class="soft">${[clock(r.time), about(r)].filter(Boolean).join(' · ')}</span></span></button>${pick(`data-status="${t}:${r.id}"`, isShoot(r) ? SHOOT : CONTENT, r.status, 'Status')}</li>`; };
+
+/* ---------- cards ---------- */
+const openDay = d => card(() => {
+  const here = [...db.content, ...db.shoots].filter(r => r.date === d && (!see.client || r.client_id === see.client)).sort(when), add = `data-date="${d}"${see.client ? ` data-client="${see.client}"` : ''}`;
+  return `${cardTop(dayLong(d))}<div class="in">${here.length ? `<ul class="rows">${here.map(entry).join('')}</ul>` : '<p class="soft">Nothing on this day.</p>'}</div><footer><button type="button" class="btn" data-add="shoot" ${add}>Add shoot</button><button type="button" class="btn main" data-add="content" ${add}>Add reel or post</button></footer>`;
+});
+const openContent = id => card(() => {
+  const c = by('content', id);
+  if (!c) return '';
+  const ads = db.ads.filter(a => a.content_id === id), models = db.shoots.filter(s => s.content_id === id).sort(when), link = `data-client="${c.client_id}" data-content="${id}"`;
+  return `${cardTop(nth(c))}<div class="in"><p class="lead"><b>${clientName(c.client_id)}</b>${c.title ? `<span class="soft">${esc(c.title)}</span>` : ''}</p>
+  <div class="line">${pick(`data-status="content:${id}"`, CONTENT, c.status, 'Status')}<span>${c.date ? `${dateLong(c.date)}${c.time ? `, ${clock(c.time)}` : ''}` : 'No date yet'}</span>${c.link ? `<a class="link" href="${esc(safe(c.link))}" target="_blank" rel="noopener noreferrer">Open post</a>` : ''}</div>
+  <div class="head"><h3>Meta ads</h3><button type="button" class="btn small" data-add="ad" ${link}>Add</button></div>
+  ${ads.length ? `<ul class="rows">${ads.map(a => `<li><button type="button" class="open" data-edit="ads:${a.id}"><span><b>${rs(a.spend)}</b><span class="soft">${[a.leads !== null && a.leads !== undefined && `${many(a.leads, 'lead')}${a.leads ? ` at ${rs(Math.round(a.spend / a.leads))}` : ''}`, a.bookings && many(a.bookings, 'booking'), a.revenue && `${rs(a.revenue)} revenue`].filter(Boolean).join(' · ') || 'No leads added yet'}</span></span></button></li>`).join('')}</ul>` : '<p class="soft">No ad for this one.</p>'}
+  <div class="head"><h3>Model</h3><button type="button" class="btn small" data-add="shoot" ${link} data-status-new="${c.status === 'uploaded' ? 'done' : 'pending'}"${c.status === 'uploaded' ? ` data-date="${c.date}"` : ''}>Add</button></div>
+  ${models.length ? `<ul class="rows">${models.map(s => `<li><button type="button" class="open" data-edit="shoots:${s.id}"><span><b>${esc(s.model || 'No model')}</b><span class="soft">${[s.model_fee && rs(s.model_fee), s.date ? `Shoot on ${dateShort(s.date)}` : 'Shoot has no date'].filter(Boolean).join(' · ')}</span></span></button>${s.model_fee ? payModel(s) : ''}</li>`).join('')}</ul>` : '<p class="soft">No model for this one.</p>'}</div>
+  <footer><button type="button" class="btn" data-edit="content:${id}">${icon('edit')}Edit ${KIND[c.type].toLowerCase()}</button></footer>`;
+});
+const payModel = s => (s.model_paid_on ? chip('done', 'Paid') : `<button type="button" class="chip pending" data-paid="${s.id}">Mark paid</button>`);
+
 function contentList(mine) {
   const list = mine(contentIn(see.month)).sort(when);
   if (!list.length) return empty(`No reels or posts in ${monthName(see.month)}`, 'Add one and choose its day.', '<button class="btn main" data-add="content">Add reel or post</button>');
-  return `<div class="table list" role="table"><div role="row" class="hd"><span role="columnheader">Day and time</span><span role="columnheader">Client</span><span role="columnheader">What</span><span role="columnheader">Status</span></div>${list.map(r => `<div role="row"><span role="cell">${r.date ? dayName(r.date) : 'No date yet'}<span class="soft">${clock(r.time)}</span></span><span role="cell"><b>${clientName(r.client_id)}</b></span><span role="cell"><button type="button" class="name-link" data-edit="content:${r.id}">${icon(r.type)}${esc(r.title || KIND[r.type])}</button>${r.link ? ` <a class="link" href="${esc(safe(r.link))}" target="_blank" rel="noopener noreferrer">Open</a>` : ''}</span><span role="cell">${pick(`data-status="content:${r.id}"`, CONTENT, r.status, 'Status')}${isLate(r, 'uploaded') ? '<em class="late">Late</em>' : ''}</span></div>`).join('')}</div>`;
+  return `<div class="table list" role="table"><div role="row" class="hd"><span role="columnheader">Day and time</span><span role="columnheader">Client</span><span role="columnheader">What</span><span role="columnheader">Status</span></div>${list.map(r => `<div role="row"><span role="cell">${r.date ? dayName(r.date) : 'No date yet'}<span class="soft">${clock(r.time)}</span></span><span role="cell"><b>${clientName(r.client_id)}</b></span><span role="cell"><button type="button" class="name-link" data-open="content:${r.id}">${icon(r.type)}${esc(r.title || KIND[r.type])}</button>${r.link ? ` <a class="link" href="${esc(safe(r.link))}" target="_blank" rel="noopener noreferrer">Open</a>` : ''}</span><span role="cell">${pick(`data-status="content:${r.id}"`, CONTENT, r.status, 'Status')}${isLate(r, 'uploaded') ? '<em class="late">Late</em>' : ''}</span></div>`).join('')}</div>`;
 }
 const safe = l => (/^https?:\/\//i.test(l) ? l : `https://${l}`);
 function shootTable(list) {
-  return `<div class="table shoots" role="table"><div role="row" class="hd"><span role="columnheader">Day and time</span><span role="columnheader">Client</span><span role="columnheader">Model</span><span role="columnheader">Model payment</span><span role="columnheader">Status</span></div>${list.map(s => `<div role="row"><span role="cell">${s.date ? dayName(s.date) : 'No date yet'}<span class="soft">${clock(s.time)}</span></span><span role="cell"><button type="button" class="name-link" data-edit="shoots:${s.id}">${clientName(s.client_id)}</button><span class="soft">${esc(s.title || '')}</span></span><span role="cell" data-l="Model">${esc(s.model || '') || '<span class="soft">No model</span>'}</span><span role="cell" data-l="Payment">${s.model_fee ? `${rs(s.model_fee)} ${s.model_paid_on ? chip('done', 'Paid') : `<button type="button" class="chip pending" data-paid="${s.id}">Mark paid</button>`}` : '<span class="soft">–</span>'}</span><span role="cell">${pick(`data-status="shoots:${s.id}"`, SHOOT, s.status, 'Status')}${isLate(s, 'done') ? '<em class="late">Late</em>' : ''}</span></div>`).join('')}</div>`;
+  return `<div class="table shoots" role="table"><div role="row" class="hd"><span role="columnheader">Day and time</span><span role="columnheader">Client</span><span role="columnheader">Model</span><span role="columnheader">Model payment</span><span role="columnheader">Status</span></div>${list.map(s => `<div role="row"><span role="cell">${s.date ? dayName(s.date) : 'No date yet'}<span class="soft">${clock(s.time)}</span></span><span role="cell"><button type="button" class="name-link" data-edit="shoots:${s.id}">${clientName(s.client_id)}</button><span class="soft">${esc(s.title || '')}</span></span><span role="cell" data-l="Model">${esc(s.model || '') || '<span class="soft">No model</span>'}</span><span role="cell" data-l="Payment">${s.model_fee ? `${rs(s.model_fee)} ${payModel(s)}` : '<span class="soft">–</span>'}</span><span role="cell">${pick(`data-status="shoots:${s.id}"`, SHOOT, s.status, 'Status')}${isLate(s, 'done') ? '<em class="late">Late</em>' : ''}</span></div>`).join('')}</div>`;
 }
 function shootList(mine) {
   const list = mine(db.shoots).filter(s => (s.date ? s.date.startsWith(see.month) : s.status !== 'done')).sort(when);
@@ -186,6 +224,22 @@ const needClient = open => (row, set) => {
   if (!db.clients.length) { toast('Add a client first'); return forms.client(); }
   return open(row, set);
 };
+// "For which reel" follows the chosen client. An ad for a reel counts in that reel's month, so its own month isn't asked
+const forReel = { name: 'content_id', label: 'For which reel or post', type: 'select', need: false, options: [] };
+const reelPicker = (now, none) => el => {
+  const reel = $('[name=content_id]', el), owner = $('[name=client_id]', el), month = $('[name=month]', el);
+  if (!reel) return;
+  const own = () => { if (month) { month.disabled = !!reel.value; month.closest('.field').hidden = !!reel.value; } };
+  const fill = () => {
+    const list = of('content', owner.value).sort((a, b) => when(b, a));
+    reel.innerHTML = [['', none], ...list.map(c => [c.id, `${c.date ? monthName(contentMonth(c)) : 'No date'}, ${nth(c)}${c.title ? `: ${c.title}` : ''}`])].map(([k, l]) => `<option value="${esc(k)}"${k === (now || '') ? ' selected' : ''}>${esc(l)}</option>`).join('');
+    own();
+  };
+  owner.onchange = fill; reel.onchange = own; fill();
+};
+// Added from a reel's own card: client and reel are known, so the form doesn't ask again
+const fixed = set => (set.content_id ? { text: `For ${esc(nth(by('content', set.content_id)))} of ${clientName(set.client_id)}.`, keep: { client_id: set.client_id, content_id: set.content_id } } : null);
+
 const forms = {
   client(row) {
     const now = thisMonth();
@@ -254,26 +308,44 @@ const forms = {
   content: needClient((row, set = {}) => form({
     title: row ? `Edit ${KIND[row.type].toLowerCase()}` : 'Add reel or post', values: row || { type: 'reel', status: 'pending', client_id: see.client, ...set },
     fields: [{ name: 'type', label: 'Type', type: 'choice', options: Object.entries(KIND) }, { ...client, options: clientOptions('', row?.client_id) }, { name: 'title', label: 'About' }, { name: 'status', label: 'Status', type: 'choice', options: CONTENT }, { name: 'date', label: 'Day', type: 'date', half: true }, { name: 'time', label: 'Time', type: 'time', half: true }, { name: 'link', label: 'Instagram link', max: 400 }],
-    onSave: async v => { if (v.status === 'scheduled' && !v.date) throw new Error('Please choose the day it is scheduled for'); await save('content', { id: row?.id || newId(), ...v }); toast('Saved'); },
-    onDelete: row && undoable('content', row.id, KIND[row.type]),
+    onSave: async v => {
+      if (v.status === 'scheduled' && !v.date) throw new Error('Please choose the day it is scheduled for');
+      if (v.status === 'uploaded') v.date ??= today();
+      const moved = row && row.client_id !== v.client_id;
+      await save('content', { id: row?.id || newId(), ...v });
+      if (moved) for (const t of ['ads', 'shoots']) for (const r of db[t].filter(r => r.content_id === row.id)) await save(t, { id: r.id, client_id: v.client_id });
+      toast('Saved');
+    },
+    onDelete: row && (async () => {
+      const linked = ['ads', 'shoots'].flatMap(t => db[t].filter(r => r.content_id === row.id).map(r => [t, r.id])), gone = await remove('content', row.id);
+      toast(`${KIND[row.type]} deleted`, async () => { try { await save('content', gone); for (const [t, id] of linked) await save(t, { id, content_id: gone.id }); } catch (e) { oops(e); } });
+    }),
   })),
-  shoot: needClient((row, set = {}) => form({
-    title: row ? 'Edit shoot' : 'Add shoot', values: { ...(row || { status: 'upcoming', client_id: see.client, ...set }), paid: row?.model_paid_on ? 1 : 0 },
-    fields: [{ ...client, options: clientOptions('', row?.client_id) }, { name: 'title', label: 'What or where' }, { name: 'status', label: 'Status', type: 'choice', options: SHOOT }, { name: 'date', label: 'Day', type: 'date', half: true }, { name: 'time', label: 'Time', type: 'time', half: true }, { name: 'model', label: 'Model name', half: true, max: 80, list: [...new Set(db.shoots.map(s => s.model).filter(Boolean))] }, { name: 'model_fee', label: 'Model payment', type: 'money', half: true }, { name: 'paid', label: 'Model is paid', type: 'check' }],
-    onSave: async ({ paid, ...v }) => { if (v.status === 'upcoming' && !v.date) throw new Error('Please choose the day, or set it to Pending'); await save('shoots', { id: row?.id || newId(), ...v, model_paid_on: paid && v.model_fee ? row?.model_paid_on || today() : null }); toast('Saved'); },
-    onDelete: row && undoable('shoots', row.id, 'Shoot'),
-  })),
-  ad: needClient((row, set = {}) => form({
-    title: row ? 'Edit ad result' : 'Add ad result', text: 'Take the numbers from Meta Ads Manager. Cost per lead is worked out for you.', values: row || { client_id: see.ads, month: thisMonth(), ...set },
-    fields: [{ ...client, options: clientOptions('', row?.client_id) }, { name: 'name', label: 'Ad name', half: true, max: 120 }, { name: 'month', label: 'Month', type: 'month', need: true, half: true }, { name: 'spend', label: 'Ad spent', type: 'money', need: true, half: true }, { name: 'leads', label: 'Leads', type: 'count', half: true }, { name: 'bookings', label: 'Confirmed bookings', type: 'count', half: true }, { name: 'revenue', label: 'Revenue from them', type: 'money', half: true }],
-    onSave: async v => { await save('ads', { id: row?.id || newId(), ...v }); see.ads = v.client_id; render(); toast('Saved'); },
-    onDelete: row && undoable('ads', row.id, 'Ad result'),
-  })),
+  shoot: needClient((row, set = {}) => {
+    const at = !row && fixed(set);
+    form({
+      title: row ? 'Edit shoot' : at ? 'Add model' : 'Add shoot', text: at?.text, values: { ...(row || { status: 'upcoming', client_id: see.client, ...set }), paid: row?.model_paid_on ? 1 : 0 },
+      fields: [...(at ? [] : [{ ...client, options: clientOptions('', row?.client_id) }, forReel]), { name: 'model', label: 'Model name', half: true, max: 80, list: [...new Set(db.shoots.map(s => s.model).filter(Boolean))] }, { name: 'model_fee', label: 'Payment', type: 'money', half: true }, { name: 'paid', label: 'Model is paid', type: 'check' }, { name: 'status', label: 'Shoot', type: 'choice', options: SHOOT }, { name: 'date', label: 'Day', type: 'date', half: true }, { name: 'time', label: 'Time', type: 'time', half: true }, { name: 'title', label: 'What or where' }],
+      onOpen: reelPicker(row?.content_id, 'Several, or not decided'),
+      onSave: async ({ paid, ...v }) => { if (v.status === 'upcoming' && !v.date) throw new Error('Please choose the day, or set it to Pending'); await save('shoots', { id: row?.id || newId(), ...v, ...at?.keep, model_paid_on: paid && v.model_fee ? row?.model_paid_on || today() : null }); toast('Saved'); },
+      onDelete: row && undoable('shoots', row.id, 'Shoot'),
+    });
+  }),
+  ad: needClient((row, set = {}) => {
+    const at = !row && fixed(set);
+    form({
+      title: row ? 'Edit Meta ad' : 'Add Meta ad', text: at?.text || 'Take the numbers from Meta Ads Manager. Cost per lead is worked out for you.', values: row || { month: see.month, ...set },
+      fields: [...(at ? [] : [{ ...client, options: clientOptions('', row?.client_id) }, forReel, { name: 'month', label: 'Month', type: 'month', need: true }]), { name: 'spend', label: 'Ad spent', type: 'money', need: true, half: true }, { name: 'leads', label: 'Leads', type: 'count', half: true }, { name: 'bookings', label: 'Bookings', type: 'count', half: true }, { name: 'revenue', label: 'Revenue', type: 'money', half: true }, { name: 'name', label: 'Ad name', max: 120 }],
+      onOpen: reelPicker(row?.content_id, 'Not for one reel'),
+      onSave: async v => { const r = { ...v, ...at?.keep }; if (r.content_id) r.month = contentMonth(by('content', r.content_id)); await save('ads', { id: row?.id || newId(), ...r }); toast('Saved'); },
+      onDelete: row && undoable('ads', row.id, 'Meta ad'),
+    });
+  }),
 };
 const FORM = { clients: 'client', payments: 'payment', charges: 'charge', expenses: 'expense', tasks: 'task', content: 'content', shoots: 'shoot', ads: 'ad' };
 
 function addMenu() {
-  const s = sheet(`<div><header><h2>Add</h2><button type="button" class="round" data-close aria-label="Close">${icon('close')}</button></header><div class="menu">${[['payment', 'money', 'Payment received'], ['content', 'reel', 'Reel or post'], ['shoot', 'camera', 'Shoot'], ['task', 'check', 'Task'], ['ad', 'ads', 'Ad result'], ['expense', 'money', 'Expense'], ['client', 'clients', 'Client']].map(([k, i, l]) => `<button type="button" data-add="${k}">${icon(i)}${l}</button>`).join('')}</div></div>`);
+  const s = sheet(`<div><header><h2>Add</h2><button type="button" class="round" data-close aria-label="Close">${icon('close')}</button></header><div class="menu">${[['payment', 'money', 'Payment received'], ['content', 'reel', 'Reel or post'], ['shoot', 'camera', 'Shoot or model'], ['task', 'check', 'Task'], ['ad', 'ads', 'Meta ad'], ['expense', 'money', 'Expense'], ['client', 'clients', 'Client']].map(([k, i, l]) => `<button type="button" data-add="${k}">${icon(i)}${l}</button>`).join('')}</div></div>`);
   return s;
 }
 function settings() {
@@ -328,17 +400,22 @@ function render() {
   document.body.dataset.at = page;
 }
 // Only redraws after a change; typing in the search box keeps its place
-events.addEventListener('change', render);
+events.addEventListener('change', () => { render(); refreshCard(); });
 events.addEventListener('signedout', () => { if ($('.shell')) { $('#sheet').close(); app.innerHTML = ''; start(); } });
 addEventListener('hashchange', () => { render(); scrollTo(0, 0); });
 
+let pressed; // selecting text and letting go outside the card must not close it
+document.addEventListener('pointerdown', e => { pressed = e.target; });
 document.addEventListener('click', e => {
   const t = e.target.closest('button, a');
-  if (!t) { if (e.target.id === 'sheet') closeSheet(); return; }
+  if (!t) { if (e.target.id === 'sheet' && pressed === e.target && !$('#sheet .busy')) closeSheet(); return; }
   const d = t.dataset;
   if ('close' in d) closeSheet();
+  else if ('back' in d) back();
+  else if (d.day) openDay(d.day);
+  else if (d.open) openContent(d.open.slice(d.open.indexOf(':') + 1));
   else if (d.do) DO[d.do]()?.catch?.(oops);
-  else if (d.add) forms[d.add](null, { ...(d.client && { client_id: d.client }), ...(d.amount && { amount: Number(d.amount) }), ...(d.date && { date: d.date, status: d.date > today() ? 'scheduled' : 'pending' }) });
+  else if (d.add) forms[d.add](null, { ...(d.client && { client_id: d.client }), ...(d.amount && { amount: Number(d.amount) }), ...(d.content && { content_id: d.content }), ...(d.date && { date: d.date, ...(d.add === 'content' && { status: d.date > today() ? 'scheduled' : 'pending' }) }), ...(d.statusNew && { status: d.statusNew }) });
   else if (d.edit) { const i = d.edit.indexOf(':'), table = d.edit.slice(0, i), row = by(table, d.edit.slice(i + 1)); if (row) forms[FORM[table]](row); }
   else if (d.month) { see.month = d.month; render(); }
   else if (d.set) { const [k, v] = d.set.split(':'); see[k] = v; render(); }
@@ -353,10 +430,11 @@ document.addEventListener('change', e => {
   if (d.see) { see[d.see] = v; render(); } else if (d.status) {
     const i = d.status.indexOf(':'), table = d.status.slice(0, i), id = d.status.slice(i + 1), old = by(table, id);
     const row = { id, status: v };
+    if (table === 'content' && v === 'uploaded' && !old.date) row.date = today();
     if (table === 'clients' && v === 'active') row.from_month = thisMonth(); // no charges for the months in between
     const open = (table === 'content' && v === 'scheduled') || (table === 'shoots' && v === 'upcoming');
-    if (open && !old.date) { render(); forms[FORM[table]]({ ...old, status: v }); return toast('Choose the day for it'); }
-    save(table, row).then(() => (table === 'clients' ? addCharges() : null)).then(() => toast(`Marked ${v}`)).catch(x => { oops(x); render(); });
+    if (open && !old.date) { render(); refreshCard(); forms[FORM[table]]({ ...old, status: v }); return toast('Choose the day for it'); }
+    save(table, row).then(() => (table === 'clients' ? addCharges() : null)).then(() => toast(`Marked ${v}`)).catch(x => { oops(x); render(); refreshCard(); });
   }
 });
 document.addEventListener('input', e => {

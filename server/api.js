@@ -2,7 +2,7 @@
 import { TABLES, check, missingCharges } from '../admin/rules.js';
 import { builtInMedia } from '../src/content.js';
 import { database } from './store.js';
-import { sample } from '../admin/demo.js';
+import { reelCosts, sample } from '../admin/demo.js';
 
 const COOKIE = '__Host-mv', DAYS = 30;
 const TYPES = { 'video/mp4': 'mp4', 'image/webp': 'webp', 'image/jpeg': 'jpg', 'image/png': 'png' };
@@ -48,11 +48,16 @@ async function everything(db) {
   if (!(await setting(db, 'seeded'))) { // first time: start from what is on the website now
     await db.batch([...builtInMedia().map(m => insert(db, 'media', m)), keep(db, 'seeded', '1')]);
   }
-  if (!(await setting(db, 'sample'))) { // a new, empty dashboard starts with dummy data to learn on
-    const empty = !(await db.prepare('SELECT 1 AS ok FROM clients LIMIT 1').first());
-    const { media, clients, ...rest } = sample(); // the website's own photos and reels are real and stay out of this
-    const rows = empty ? [['clients', clients], ...Object.entries(rest)].flatMap(([t, list]) => list.map(r => insert(db, t, r))) : [];
-    await db.batch([...rows, keep(db, 'sample', '1')]);
+  const dummy = await setting(db, 'sample');
+  if (dummy !== '2') { // a new, empty dashboard starts with dummy data to learn on; an older one gets the reel costs added to it
+    const add = entries => entries.flatMap(([t, list]) => list.map(r => insert(db, t, r)));
+    const has = async where => !!(await db.prepare(`SELECT 1 AS ok FROM clients ${where} LIMIT 1`).first());
+    let rows = [];
+    if (!dummy && !(await has(''))) {
+      const { media, clients, ...rest } = sample(); // the website's own photos and reels are real and stay out of this
+      rows = add([['clients', clients], ...Object.entries(rest)]);
+    } else if (dummy && (await has("WHERE id = 'demo-0'")) && (await has("WHERE id = 'demo-1'"))) rows = add(Object.entries(reelCosts('demo-0', 'demo-1')));
+    await db.batch([...rows, keep(db, 'sample', '2')]);
   }
   const names = Object.keys(TABLES);
   const found = await db.batch(names.map(t => db.prepare(`SELECT * FROM ${t}`)));

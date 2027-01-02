@@ -7,6 +7,7 @@ export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCode
 export const rs = n => `${n < 0 ? '−' : ''}₹${Math.abs(n).toLocaleString('en-IN')}`;
 export const num = n => (n ?? 0).toLocaleString('en-IN');
 export const many = (n, one, more = `${one}s`) => `${num(n)} ${n === 1 ? one : more}`;
+export const dayLong = d => F({ weekday: 'long', day: 'numeric', month: 'long' }).format(D(d));
 const D = d => new Date(`${d}T12:00:00Z`), F = o => new Intl.DateTimeFormat('en-IN', { timeZone: 'UTC', ...o });
 const short = F({ day: 'numeric', month: 'short' }), long = F({ day: 'numeric', month: 'short', year: 'numeric' }), week = F({ weekday: 'short', day: 'numeric', month: 'short' }), mon = F({ month: 'long', year: 'numeric' }), mon3 = F({ month: 'short' });
 export const addDays = (d, n) => { const x = D(d); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); };
@@ -38,8 +39,10 @@ export const monthNav = (m, { future = true } = {}) => `<div class="month"><butt
 
 /* ---------- message at the bottom, with Undo ---------- */
 let timer;
+const T = $('#toast');
 export function toast(text, undo, bad = false) {
-  const t = $('#toast');
+  const t = T, s = $('#sheet');
+  (s.open ? s : document.body).append(t); // stays on top of an open card
   clearTimeout(timer);
   t.className = `on${bad ? ' bad' : ''}`;
   t.innerHTML = `<span>${esc(text)}</span>${undo ? '<button type="button">Undo</button>' : ''}`;
@@ -60,21 +63,33 @@ const field = (f, v) => {
   else input = `<input ${a} type="${f.type || 'text'}" value="${val}" maxlength="${f.max || 200}"${f.auto ? ` autocomplete="${f.auto}"` : ' autocomplete="off"'}${f.list ? ` list="${id}-list"` : ''}>${f.list ? `<datalist id="${id}-list">${f.list.map(o => `<option value="${esc(o)}">`).join('')}</datalist>` : ''}`;
   return `<div class="field${f.half ? ' half' : ''}"><label for="${id}">${f.label}${f.need ? '' : ' <i>optional</i>'}</label>${input}${f.hint ? `<small id="${id}-hint">${f.hint}</small>` : ''}</div>`;
 };
-export const closeSheet = () => $('#sheet').close();
-$('#sheet').addEventListener('close', e => { if (!e.target.open) e.target.innerHTML = ''; });
+let cards = [];
+export const closeSheet = () => { cards = []; $('#sheet').close(); };
+$('#sheet').addEventListener('close', e => { if (e.target.open) return; cards = []; document.body.append(T); e.target.innerHTML = ''; });
+export function drawCard() {
+  const html = cards.at(-1)?.(), on = document.activeElement?.dataset?.status;
+  if (html) { sheet(`<div class="card">${html}</div>`); if (on) $(`#sheet [data-status="${on}"]`)?.focus(); return; }
+  cards.pop(); // what it showed was deleted
+  if (cards.length) drawCard(); else closeSheet();
+}
+export const card = draw => { cards.push(draw); drawCard(); $('#sheet').scrollTop = 0; };
+export const refreshCard = () => { if ($('#sheet[open] .card')) drawCard(); };
+export const back = () => { if ($('#sheet .card')) cards.pop(); drawCard(); };
+export const cardTop = title => `<header>${cards.length > 1 ? `<button type="button" class="round" data-back aria-label="Back">${icon('back')}</button>` : ''}<h2>${title}</h2><button type="button" class="round" data-close aria-label="Close">${icon('close')}</button></header>`;
 export function sheet(html) {
   const s = $('#sheet');
   s.innerHTML = html;
+  if (T.classList.contains('on')) s.append(T);
   if (!s.open) s.showModal();
   return s;
 }
 // onSave gets the values: numbers as numbers, blanks as null
-export function form({ title, text = '', fields, values = {}, button = 'Save', onSave, onDelete, deleteText = 'Delete' }) {
-  const s = sheet(`<form method="dialog" novalidate><header><h2>${esc(title)}</h2><button type="button" class="round" data-close aria-label="Close">${icon('close')}</button></header>${text ? `<p class="soft">${text}</p>` : ''}<div class="fields">${fields.map(f => field(f, values[f.name])).join('')}</div><p class="error" role="alert"></p><footer>${onDelete ? `<button type="button" class="btn quiet danger" data-delete>${deleteText}</button>` : ''}<button class="btn main">${button}</button></footer></form>`);
+export function form({ title, text = '', fields, values = {}, button = 'Save', onSave, onDelete, deleteText = 'Delete', onOpen }) {
+  const s = sheet(`<form method="dialog" novalidate><header>${cards.length ? `<button type="button" class="round" data-back aria-label="Back">${icon('back')}</button>` : ''}<h2>${esc(title)}</h2><button type="button" class="round" data-close aria-label="Close">${icon('close')}</button></header>${text ? `<p class="soft">${text}</p>` : ''}<div class="fields">${fields.map(f => field(f, values[f.name])).join('')}</div><p class="error" role="alert"></p><footer>${onDelete ? `<button type="button" class="btn quiet danger" data-delete>${deleteText}</button>` : ''}<button class="btn main">${button}</button></footer></form>`);
   const el = $('form', s), error = $('.error', s);
   const busy = async run => {
     $$('button', el).forEach(b => { b.disabled = true; });
-    try { await run(); s.close(); } catch (e) { error.textContent = e.message; $$('button', el).forEach(b => { b.disabled = false; }); }
+    try { await run(); if (cards.length) drawCard(); else s.close(); } catch (e) { error.textContent = e.message; $$('button', el).forEach(b => { b.disabled = false; }); }
   };
   el.onsubmit = e => {
     e.preventDefault();
@@ -90,6 +105,7 @@ export function form({ title, text = '', fields, values = {}, button = 'Save', o
   };
   if (onDelete) $('[data-delete]', s).onclick = () => busy(onDelete);
   $$('.rupee input', s).forEach(i => { i.oninput = () => { const n = i.value.replace(/\D/g, ''); i.value = n ? num(Number(n)) : ''; }; });
+  onOpen?.(el);
   if (matchMedia('(pointer: fine)').matches) $('input:not([type=radio]), select', $('.fields', s))?.focus();
   return s;
 }
