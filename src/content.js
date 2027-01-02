@@ -39,7 +39,7 @@ export const clients = [
 export const reels = [
   ['angel-travels', 'Angel Travels'],
   ['bal-gopal', 'Bal Gopal Collection'],
-  ['ujwal-glass', 'Ujwal Glass'],
+  ['jaipuri-house', 'Jaipuri House'],
   ['choco-berry-bowls', 'Choco Berry Bowls'],
 ];
 
