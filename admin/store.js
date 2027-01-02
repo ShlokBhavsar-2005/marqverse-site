@@ -49,6 +49,14 @@ export async function removeClient(id) {
   for (const t of ['tasks', 'expenses']) db[t].forEach(r => { if (r.client_id === id) r.client_id = null; });
   changed();
 }
+export const hasDummy = () => [db.clients, db.tasks, db.expenses].some(list => list.some(r => r.id.startsWith('demo-')));
+export async function clearDummy(all) {
+  if (!demo) { await call('clear-dummy', { method: 'POST', body: { all } }); await load(); } else {
+    const made = id => id?.startsWith('demo-');
+    for (const t of Object.keys(db)) if (t !== 'media') db[t] = all ? [] : db[t].filter(r => !made(r.id) && !made(r.client_id));
+  }
+  changed();
+}
 export async function upload(blob) {
   if (demo) return URL.createObjectURL(blob);
   return (await call('upload', { method: 'POST', body: blob, headers: { 'content-type': blob.type } })).path;

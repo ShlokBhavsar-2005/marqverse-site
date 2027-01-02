@@ -1,4 +1,5 @@
-// Made-up data for trying the dashboard on this computer: /admin/?demo (not part of the published site)
+// Made-up data for learning the dashboard. Every id starts with "demo-", which is how "Remove dummy data" finds it.
+// A new dashboard starts with it, and /admin/?demo shows it on this computer without signing in.
 import { builtInMedia } from '../src/content.js';
 import { missingCharges, nextMonth, thisMonth, today } from './rules.js';
 

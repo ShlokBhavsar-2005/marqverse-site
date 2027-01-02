@@ -2,6 +2,7 @@
 import { TABLES, check, missingCharges } from '../admin/rules.js';
 import { builtInMedia } from '../src/content.js';
 import { database } from './store.js';
+import { sample } from '../admin/demo.js';
 
 const COOKIE = '__Host-mv', DAYS = 30;
 const TYPES = { 'video/mp4': 'mp4', 'image/webp': 'webp', 'image/jpeg': 'jpg', 'image/png': 'png' };
@@ -47,6 +48,12 @@ async function everything(db) {
   if (!(await setting(db, 'seeded'))) { // first time: start from what is on the website now
     await db.batch([...builtInMedia().map(m => insert(db, 'media', m)), keep(db, 'seeded', '1')]);
   }
+  if (!(await setting(db, 'sample'))) { // a new, empty dashboard starts with dummy data to learn on
+    const empty = !(await db.prepare('SELECT 1 AS ok FROM clients LIMIT 1').first());
+    const { media, clients, ...rest } = sample(); // the website's own photos and reels are real and stay out of this
+    const rows = empty ? [['clients', clients], ...Object.entries(rest)].flatMap(([t, list]) => list.map(r => insert(db, t, r))) : [];
+    await db.batch([...rows, keep(db, 'sample', '1')]);
+  }
   const names = Object.keys(TABLES);
   const found = await db.batch(names.map(t => db.prepare(`SELECT * FROM ${t}`)));
   const all = Object.fromEntries(names.map((t, i) => [t, found[i].results]));
@@ -57,6 +64,10 @@ async function everything(db) {
   }
   return all;
 }
+
+// Removes the dummy clients with everything under them. With `all`, also whatever was added while learning. Never the website's media
+const clear = (db, all) => db.batch(['expenses', 'tasks', 'ads', 'shoots', 'content', 'payments', 'charges', 'clients'].map(t =>
+  db.prepare(`DELETE FROM ${t}${all ? '' : ` WHERE id LIKE 'demo-%'${t === 'clients' ? '' : " OR client_id LIKE 'demo-%'"}`}`)));
 
 // Files nobody uses any more go a day later, so Undo always works
 async function tidy(env) {
@@ -108,6 +119,12 @@ export async function api(request, env, ctx, url) {
     return startSession(db);
   }
   if (method === 'GET' && name === 'all') return json(await everything(db));
+
+  if (method === 'POST' && name === 'clear-dummy') {
+    const b = await request.json().catch(() => ({}));
+    await clear(db, b.all === true);
+    return json({ ok: true });
+  }
 
   if (method === 'POST' && name === 'upload') {
     const type = request.headers.get('content-type'), ext = TYPES[type];

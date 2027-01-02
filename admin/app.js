@@ -1,7 +1,7 @@
 import '../src/style-font.css';
 import './admin.css';
 import { missingCharges, nextMonth, thisMonth, today } from './rules.js';
-import { balance, by, call, contentIn, db, demo, events, isLate, keyFrom, load, monthMoney, newId, newSalt, of, received, remove, removeClient, save, sum } from './store.js';
+import { balance, by, call, clearDummy, contentIn, db, demo, events, hasDummy, isLate, keyFrom, load, monthMoney, newId, newSalt, of, received, remove, removeClient, save, sum } from './store.js';
 import { $, $$, addDays, ask, chip, clock, closeSheet, dateLong, dateShort, dayName, empty, esc, form, icon, many, monthName, monthNav, monthShort, num, oops, rs, sheet, since, toast } from './ui.js';
 import { websiteActions, websiteView } from './website.js';
 import { logo } from '../src/logo.js';
@@ -277,7 +277,7 @@ function addMenu() {
   return s;
 }
 function settings() {
-  sheet(`<div><header><h2>Settings</h2><button type="button" class="round" data-close aria-label="Close">${icon('close')}</button></header><div class="menu"><a href="/" target="_blank" rel="noopener">${icon('out')}Open the website</a><button type="button" data-do="backup">${icon('swap')}Download a backup</button><button type="button" data-do="password">${icon('edit')}Change password</button><button type="button" data-do="logout">${icon('back')}Sign out</button></div></div>`);
+  sheet(`<div><header><h2>Settings</h2><button type="button" class="round" data-close aria-label="Close">${icon('close')}</button></header><div class="menu"><a href="/" target="_blank" rel="noopener">${icon('out')}Open the website</a>${hasDummy() ? `<button type="button" data-do="dummy">${icon('bin')}Remove dummy data</button>` : ''}<button type="button" data-do="backup">${icon('swap')}Download a backup</button><button type="button" data-do="password">${icon('edit')}Change password</button><button type="button" data-do="logout">${icon('back')}Sign out</button></div></div>`);
 }
 const DO = {
   add: addMenu, settings,
@@ -289,6 +289,14 @@ const DO = {
     setTimeout(() => URL.revokeObjectURL(a.href), 1e4);
     closeSheet();
     toast('Backup downloaded. It has client payments in it, so keep it private.');
+  },
+  dummy() {
+    form({
+      title: 'Remove dummy data?', button: 'Remove dummy data',
+      text: 'The sample clients go, with every payment, reel, post, shoot and ad under them. This can’t be undone. Photos and reels on the website stay.',
+      fields: [{ name: 'all', label: 'Also delete everything I added while testing', type: 'check' }],
+      onSave: async v => { await clearDummy(!!v.all); location.hash = 'home'; toast(db.clients.length ? 'Dummy data removed. What you added is still here.' : 'Dummy data removed. Add your first client.'); },
+    });
   },
   password() {
     form({
@@ -312,9 +320,10 @@ const route = () => { const [page, id] = location.hash.slice(1).split('/'); retu
 function render() {
   const [page, id] = route();
   if (!$('.shell')) {
-    app.innerHTML = `${demo ? '<p class="demo">Sample data for trying it out. Nothing here is real or saved.</p>' : ''}<div class="shell"><aside><a class="brand" href="#home" aria-label="Home">${logo()}</a><nav aria-label="Main">${PAGES.map(([k, l]) => `<a href="#${k}" data-page="${k}">${icon(k)}<span>${l}</span></a>`).join('')}</nav><button type="button" class="btn add" data-do="add">${icon('plus')}Add</button><button type="button" class="side" data-do="settings">${icon('more')}<span>Settings</span></button></aside><main tabindex="-1"></main></div><button type="button" class="fab" data-do="add" aria-label="Add">${icon('plus')}</button>`;
+    app.innerHTML = `<div id="note"></div><div class="shell"><aside><a class="brand" href="#home" aria-label="Home">${logo()}</a><nav aria-label="Main">${PAGES.map(([k, l]) => `<a href="#${k}" data-page="${k}">${icon(k)}<span>${l}</span></a>`).join('')}</nav><button type="button" class="btn add" data-do="add">${icon('plus')}Add</button><button type="button" class="side" data-do="settings">${icon('more')}<span>Settings</span></button></aside><main tabindex="-1"></main></div><button type="button" class="fab" data-do="add" aria-label="Add">${icon('plus')}</button>`;
   }
   $$('[data-page]').forEach(a => a.toggleAttribute('aria-current', a.dataset.page === page));
+  $('#note').innerHTML = hasDummy() ? `<p class="demo">${demo ? 'Dummy data. Nothing here is saved.' : 'This is dummy data to learn with.'} <button type="button" data-do="dummy">Remove dummy data</button></p>` : '';
   $('main').innerHTML = views[page](id);
   document.body.dataset.at = page;
 }
