@@ -74,3 +74,12 @@ export const results = [
   { before: '₹', number: 86000, after: '', label: 'Total marketing budget' },
   { before: '', number: 6, after: ' months', label: 'Time taken, till now' },
 ];
+
+// The photos and reels above as the dashboard keeps them. Once the dashboard has been opened, its own list is used
+// on marqverse.com and this is only the fallback, so change photos and reels there, not here.
+export const builtInMedia = () => [
+  { kind: 'showreel', name: 'Brand video', src: showreel.video, poster: showreel.poster },
+  ...reels.map(([f, name]) => ({ kind: 'reel', name, src: `media/reels/${f}.mp4`, preview: `media/reels/${f}-loop.mp4?v=2`, poster: `media/reels/${f}.jpg?v=2` })),
+  ...posts.map(([f, name, ratio, about]) => ({ kind: 'post', name, about, ratio: +ratio.toFixed(4), src: `media/posts/${f}.webp` })),
+  ...clients.map(c => ({ kind: 'logo', name: c.name, src: `media/clients/${c.logo}.webp`, dark: c.dark ? 1 : 0 })),
+].map((m, i) => ({ id: `site-${i}`, pos: i, ...m }));

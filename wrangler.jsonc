@@ -3,6 +3,10 @@
   "main": "worker.js",
   "compatibility_date": "2026-12-01",
   "workers_dev": true,
-  // the page and media go through worker.js; everything else is served straight from dist
-  "assets": { "directory": "./dist", "binding": "ASSETS", "run_worker_first": ["/", "/index.html", "/media/*"] }
+  // the page, the dashboard and media go through worker.js; everything else is served straight from dist
+  "assets": { "directory": "./dist", "binding": "ASSETS", "run_worker_first": ["/", "/index.html", "/media/*", "/api/*", "/admin", "/admin/*"] },
+  // Dashboard data and uploaded files. SETUP_CODE is a secret, set with "wrangler secret put"
+  "durable_objects": { "bindings": [{ "name": "STORE", "class_name": "Store" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Store"] }],
+  "kv_namespaces": [{ "binding": "FILES", "id": "79206e61976941778114946af795735e" }]
 }

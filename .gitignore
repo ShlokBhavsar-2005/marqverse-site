@@ -4,3 +4,5 @@ dist
 # private source files: business card and original logos
 assests
 .wrangler
+# setup codes and other secrets
+.dev.vars*

@@ -9,6 +9,7 @@
     "preview": "vite preview"
   },
   "devDependencies": {
+    "mediabunny": "^1.66.8",
     "vite": "^8.4.4"
   },
   "dependencies": {

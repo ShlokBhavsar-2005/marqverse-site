@@ -27,4 +27,5 @@ const parts = {
   },
 };
 const text = { name: 'text-in-html', transformIndexHtml: { order: 'pre', handler: html => html.replace(/<!--put (\w+)-->/g, (_, name) => parts[name](html)) } };
-export default { base: './', plugins: [text] };
+// The public page and the private dashboard (admin/)
+export default { base: './', plugins: [text], build: { rollupOptions: { input: { home: 'index.html', ...(!process.env.GITHUB_ACTIONS && { admin: 'admin/index.html' }) } } } };

@@ -1,0 +1,16 @@
+{
+ "name": "Marqverse dashboard",
+ "short_name": "Marqverse",
+ "start_url": "/admin/",
+ "scope": "/admin/",
+ "display": "standalone",
+ "background_color": "#0a0b12",
+ "theme_color": "#0a0b12",
+ "icons": [
+  {
+   "src": "/logo-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  }
+ ]
+}

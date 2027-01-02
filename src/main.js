@@ -61,8 +61,16 @@ document.addEventListener('error', ({ target: t }) => {
   if (t.poster) t.poster = t.poster.replace(fast, '');
   t.src = t.src.replace(fast, '');
 }, true);
-$('#showreel').poster = from + C.showreel.poster;
-$('#showreel').src = from + C.showreel.video;
+// Photos and reels: the list chosen in the dashboard, which the server writes into the page, or the built-in one
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
+const url = p => (p?.startsWith('/') ? p : p ? from + p : '');
+const builtIn = C.builtInMedia();
+let chosen = [];
+try { chosen = JSON.parse($('#site-media').textContent); } catch { /* not served by the worker */ }
+const media = kind => { const own = chosen.filter(m => m.kind === kind); return own.length ? own : builtIn.filter(m => m.kind === kind); };
+const [brand] = media('showreel');
+$('#showreel').poster = url(brand.poster);
+$('#showreel').src = url(brand.src);
 const sound = on => {
   $('#showreel').muted = !on;
   $('#sound').classList.toggle('playing', on);
@@ -71,11 +79,11 @@ const sound = on => {
 $('#sound').onclick = () => sound($('#showreel').muted);
 
 const tile = c => `<img src="${from}media/clients/${c.logo}.webp" alt="${c.name}" loading="lazy">`;
-$('#logos').append(...C.clients.map(c => el(`<li${c.dark ? ' class="black"' : ''}>${tile(c)}</li>`)));
-$('#reel-grid').append(...C.reels.map(([file, brand]) => {
-  const src = `${from}media/reels/${file}`;
-  const b = el(`<button class="reel" type="button" aria-label="Play the ${brand} reel"><video src="${src}-loop.mp4?v=2" poster="${src}.jpg?v=2" muted loop playsinline preload="none"></video><span>${brand}</span></button>`);
-  b.onclick = () => view(`<video src="${src}.mp4" poster="${src}.jpg" controls autoplay loop playsinline></video>`);
+$('#logos').append(...media('logo').map(c => el(`<li${c.dark ? ' class="black"' : ''}><img src="${url(c.src)}" alt="${esc(c.name)}" loading="lazy"></li>`)));
+$('#reel-grid').append(...media('reel').map(r => {
+  const name = esc(r.name), poster = url(r.poster);
+  const b = el(`<button class="reel" type="button" aria-label="Play the ${name} reel"><video src="${url(r.preview || r.src)}" poster="${poster}" muted loop playsinline preload="none"></video><span>${name}</span></button>`);
+  b.onclick = () => view(`<video src="${url(r.src)}" poster="${poster}" controls autoplay loop playsinline></video>`);
   return b;
 }));
 
@@ -83,10 +91,10 @@ const clip = `<svg viewBox="0 0 15 40" aria-hidden="true"><rect x="1.5" width="1
 $('#track').append(
   el(`<svg aria-hidden="true"><defs><linearGradient id="clip"><stop stop-color="#14151c"/><stop offset=".3" stop-color="#4b4e5c"/><stop offset=".5" stop-color="#23252f"/><stop offset="1" stop-color="#0c0d14"/></linearGradient></defs>
     <path fill="none" stroke="#0c0d14" stroke-opacity=".07" stroke-width="3" transform="translate(0 5)"/><path fill="none" stroke="#2a2c38" stroke-width="1.6"/></svg>`),
-  ...C.posts.map(([file, brand, ratio, about]) => {
-    const src = `${from}media/posts/${file}.webp`;
-    const b = el(`<button class="post" type="button" data-ratio="${ratio}" style="aspect-ratio:${ratio}" aria-label="Open the ${brand} post">${clip}<img src="${src}" alt="Instagram post for ${brand}: ${about}" draggable="false"></button>`);
-    b.onclick = () => view(`<img src="${src}" alt="Instagram post for ${brand}: ${about}">`);
+  ...media('post').map(p => {
+    const src = url(p.src), ratio = p.ratio || 0.8, brand = esc(p.name), alt = `Instagram post for ${brand}${p.about ? `: ${esc(p.about)}` : ''}`;
+    const b = el(`<button class="post" type="button" data-ratio="${ratio}" style="aspect-ratio:${ratio}" aria-label="Open the ${brand} post">${clip}<img src="${src}" alt="${alt}" draggable="false"></button>`);
+    b.onclick = () => view(`<img src="${src}" alt="${alt}">`);
     return b;
   }),
 );
